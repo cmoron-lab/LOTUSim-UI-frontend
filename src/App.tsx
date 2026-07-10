@@ -8,33 +8,30 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 import React from 'react';
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
-import ModelSelection from "./components/models/modelDashboard";
-import { HomeDashboard } from "./components/home/home_dashboard";
-import "./App.css";
-
-const theme = createTheme({
-  components: {
-
-  },
-});
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import ModelSelection from './components/models/modelDashboard';
+import { HomeDashboard } from './components/home/home_dashboard';
+import { ToastProvider } from './components/common/toast';
+import theme from './theme';
+import './App.css';
 
 const App: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
-      <BrowserRouter>
-        <div className="App-content">
+      <CssBaseline />
+      <ToastProvider>
+        <BrowserRouter>
           <Routes>
             <Route path="/models" element={<ModelSelection />} />
             <Route path="/" element={<HomeDashboard />} />
             <Route path="*" element={<HomeDashboard />} />
           </Routes>
-        </div>
-      </BrowserRouter>
+        </BrowserRouter>
+      </ToastProvider>
     </ThemeProvider>
   );
 };
 
 export default App;
-

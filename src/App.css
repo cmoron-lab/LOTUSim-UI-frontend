@@ -1,48 +1,39 @@
+/* Global resets. Colours come from the MUI theme via <CssBaseline/>. */
+
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
-  font-size: calc(2vmin);
-  flex-shrink: 0;
 }
 
+html,
+body,
 #root {
   margin: 0;
-  padding: 0;
-  background-color: #282c34;
-}
-
-.App {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
   height: 100%;
 }
 
-.App-header {
-  background-color: #282c34;
-  height: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: calc(10px + 2vmin);
-  color: black;
-  flex-shrink: 0;
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.App-link {
-  color: #61dafb;
+/* Connection-pill "online" pulse: a soft expanding ring on the green dot. */
+@keyframes feed-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
 }
 
-.App-content {
-  flex: 1;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.feed-dot--pulse {
+  animation: feed-pulse 2s ease-in-out infinite;
 }
 
+/* Vessel marker glyph — consumed by mapMarker.tsx. */
 .blue-arrow-icon {
   background-repeat: no-repeat;
   display: block;

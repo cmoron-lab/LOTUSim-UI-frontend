@@ -32,14 +32,17 @@ import EditDialog from "./modelEdit"
 import AddIcon from '@mui/icons-material/Add';
 import Fab from '@mui/material/Fab';
 import { Box } from '@mui/material';
-import { listModels, createModel, deleteModel } from '../common/apis';
+import { listModels, createModel, deleteModel, getInstance } from '../common/apis';
 import { AddModelDialog } from "./modelAdd"
+import SettingsDialog from "../common/SettingsDialog";
 
 const ModelDashboard: React.FC = () => {
     const [folders, setFolders] = React.useState<string[]>([]);
     const [loading, setLoading] = React.useState<boolean>(true);
     const [error, setError] = React.useState<string | null>(null);
     const [refreshFlag, setRefreshFlag] = React.useState<boolean>(false);
+    const [instance, setInstance] = React.useState<string>(getInstance());
+    const [settingsOpen, setSettingsOpen] = React.useState<boolean>(false);
 
     const [openEditModelDialog, setOpenEditModelDialog] = React.useState<boolean>(false);
     const [openAddModelDialog, setOpenAddModelDialog] = React.useState<boolean>(false);
@@ -115,8 +118,8 @@ const ModelDashboard: React.FC = () => {
     if (error) return <p>{error}</p>;
 
     return (
-        <Box sx={{ position: 'relative', paddingBottom: '64px', height: '100%', width: '100%', backgroundColor: "#494949ff" }}>
-            <Header title="Lotusim" />
+        <Box sx={{ position: 'relative', paddingBottom: '64px', height: '100%', width: '100%' }}>
+            <Header instance={instance} onOpenSettings={() => setSettingsOpen(true)} />
             <ModelPanels model_name_list={folders} handleDelete={handleDelete} handleEdit={handleEdit} />
             <Fab
                 color="primary"
@@ -137,6 +140,11 @@ const ModelDashboard: React.FC = () => {
                 open={openAddModelDialog}
                 onClose={handleCloseDialog}
                 onSave={handleSave}
+            />
+            <SettingsDialog
+                open={settingsOpen}
+                onClose={() => setSettingsOpen(false)}
+                onSaved={(s) => setInstance(s.instance)}
             />
         </Box>
     );
