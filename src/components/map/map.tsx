@@ -44,14 +44,11 @@ interface MapProps {
 }
 
 export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15, vesselData, addVesselFn }) => {
-  const [currentZoom, setCurrentZoom] = useState(zoom);
-  const [vessels] = useState(vesselData);
+  const [currentZoom] = useState(zoom);
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const [clickedLatLng, setClickedLatLng] = useState<{ lat: number; lng: number } | null>(null);
   const [isAddVesselMenuOpen, setIsAddVesselMenuOpen] = useState(false);
   const mapRef = useRef<HTMLDivElement | null>(null);
-
-  const handleZoom = (e: any) => setCurrentZoom(e.target.getZoom());
 
   const handleCloseContextMenu = () => setContextMenuPosition(null);
 
@@ -71,7 +68,7 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
   };
 
   const MapRightClickHandler = () => {
-    useMapEvent('contextmenu', (e: any) => {
+    useMapEvent('contextmenu', (e) => {
       const mapBounds = mapRef.current?.getBoundingClientRect();
       if (mapBounds) {
         setClickedLatLng(e.latlng);
@@ -91,7 +88,6 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
         zoom={zoom}
         maxZoom={22}
         style={{ height: "100%", width: "100%" }}
-        onZoom={handleZoom}
       >
         <LayersControl position="bottomright">
           <BaseLayer checked name="OpenStreetMap">
@@ -113,19 +109,6 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
         </LayersControl>
 
         <MapRightClickHandler />
-
-        {/* <MarkerComponent
-          key={0}
-          vessel={{
-            vessel_name: "test",
-            pose: {
-              latitude: 1.2421,
-              longitude: 103.719,
-              heading: 90
-            }
-          }}
-          zoomLevel={currentZoom}
-        /> */}
 
         {vesselData.map((vessel, index) => {
           return (

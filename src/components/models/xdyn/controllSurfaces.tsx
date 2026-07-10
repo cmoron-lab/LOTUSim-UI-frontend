@@ -73,7 +73,8 @@ export const ControllSurfacePanel: React.FC<ControllSurfacesPanelProps> = ({
         const numberFields: (keyof ControllSurface)[] = ['referenceArea'];
 
         if (numberFields.includes(field)) {
-            updated[index][field] = typeof value === 'string' ? parseFloat(value) || 0 : (value as number);
+            const numValue = typeof value === 'string' ? parseFloat(value) || 0 : (value as number);
+            updated[index] = { ...updated[index], [field]: numValue };
         } else if (
             field === 'angleOfAttack' ||
             field === 'liftCoefficient' ||
@@ -91,7 +92,7 @@ export const ControllSurfacePanel: React.FC<ControllSurfacesPanelProps> = ({
         } else if (field === 'takeWavesOrbitalVelocityIntoAccount') {
             updated[index][field] = value as boolean;
         } else {
-            updated[index][field] = value as any;
+            updated[index] = { ...updated[index], [field]: value };
         }
 
         setControllSurfaces(updated);

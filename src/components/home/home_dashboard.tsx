@@ -80,7 +80,7 @@ export const HomeDashboard: React.FC = () => {
             const instances = await listInstances();
             setInstances(instances);
             setScenarios(scenarios);
-        } catch (err) {
+        } catch {
             console.error("Error getting instance or scenario");
         }
     };
@@ -122,7 +122,7 @@ export const HomeDashboard: React.FC = () => {
                 heading: position.heading
             }
             spawnVesselOnInstance(selectedInstance, JSON.stringify(mascmd));
-        } catch (err) {
+        } catch {
             console.error("Error sending vessel create cmd");
         }
     };

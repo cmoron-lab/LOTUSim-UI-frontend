@@ -18,13 +18,8 @@
  *
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import {
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    TextField,
     Button,
     Typography,
     Box,
@@ -38,7 +33,7 @@ export interface GzBasePanel {
 
 }
 
-export const GzBasePanel: React.FC = ({ stlFile, image, setSTL, setImage }) => {
+export const GzBasePanel: React.FC<GzBasePanel> = ({ stlFile, image, setSTL, setImage }) => {
 
     const stlFileInputRef = useRef<HTMLInputElement>(null);
     const imageFileInputRef = useRef<HTMLInputElement>(null);

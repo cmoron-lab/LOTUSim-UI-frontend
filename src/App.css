@@ -12,16 +12,6 @@
   background-color: #282c34;
 }
 
-body.light-mode {
-  background: black;
-  border: #333333;
-}
-
-body.dark-mode {
-  background-color: #121212;
-  color: #ffffff;
-}
-
 .App {
   text-align: center;
   display: flex;

@@ -26,7 +26,7 @@
  */
 
 import React, { useMemo } from "react";
-import { VesselData } from "../common/websocket"
+import { VesselData } from "../common/interfaces"
 import { Marker, Popup } from "react-leaflet";
 import { divIcon } from "leaflet";
 
@@ -39,7 +39,7 @@ import { divIcon } from "leaflet";
  * @param zoomLevel - Current zoom level to dynamically size the marker.
  */
 export const MarkerComponent: React.FC<{ vessel: VesselData; zoomLevel: number }> = React.memo(({ vessel, zoomLevel }) => {
-    const getIconSize = (zoomLevel: number) => {
+    const getIconSize = (zoomLevel: number): [number, number] => {
         const baseSize = 0.5;
         const scaledSize = baseSize + zoomLevel;
         return [scaledSize, scaledSize * 1.625];
@@ -47,7 +47,7 @@ export const MarkerComponent: React.FC<{ vessel: VesselData; zoomLevel: number }
 
     const customIcon = useMemo(
         () =>
-            new divIcon({
+            divIcon({
                 iconSize: getIconSize(zoomLevel),
                 iconAnchor: [16, 16],
                 popupAnchor: [0, -32],
@@ -76,8 +76,6 @@ export const MarkerComponent: React.FC<{ vessel: VesselData; zoomLevel: number }
                 Latitude: {vessel.pose.latitude}
                 <br />
                 Longitude: {vessel.pose.longitude}
-                <br />
-                <em>{vessel.additionalInfo || "No additional info"}</em>
             </Popup>
         </Marker>
     );

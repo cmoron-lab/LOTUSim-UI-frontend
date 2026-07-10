@@ -29,7 +29,6 @@
  *
  */
 
-import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ImageList from '@mui/material/ImageList';
 import ImageListItem from '@mui/material/ImageListItem';
@@ -44,16 +43,16 @@ interface ModelPanelsProps {
     handleDelete: (modelName: string) => void;
 }
 
-const ModelPanels: React.FC<ModelPanelsProps> = ({ model_name_list, handleDelete, handleEdit }) => {
-    if (model_name_list.length === 0) {
-        return <p>No models available</p>;
-    }
-
+const ModelPanels: React.FC<ModelPanelsProps> = ({ model_name_list, handleDelete }) => {
     const theme = useTheme();
     const isXs = useMediaQuery(theme.breakpoints.down('sm'));
     const isSm = useMediaQuery(theme.breakpoints.between('sm', 'md'));
     const isMd = useMediaQuery(theme.breakpoints.up('md'));
     const cols = isXs ? 1 : isSm ? 2 : isMd ? 4 : 3;
+
+    if (model_name_list.length === 0) {
+        return <p>No models available</p>;
+    }
 
     const { ip, port } = getAddress();
 

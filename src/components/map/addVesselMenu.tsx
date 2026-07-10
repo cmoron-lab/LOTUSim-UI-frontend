@@ -168,7 +168,7 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
     const [initState, setInitState] = useState("");
 
     const initStateOptions = Object.entries(physicsModes)
-        .filter(([_, enabled]) => enabled)
+        .filter(([, enabled]) => enabled)
         .map(([mode]) => mode.charAt(0).toUpperCase() + mode.slice(1));
 
     useEffect(() => {
@@ -256,7 +256,7 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
         let physicsEngineInterface = '';
         if (physicsEnabled) {
             const physicsParts = Object.entries(physicsModes)
-                .filter(([_, enabled]) => enabled)
+                .filter(([, enabled]) => enabled)
                 .map(([mode]) => {
                     const config = physicsConfig[mode as PhysicsMode];
                     const thrusters = config.thrusters

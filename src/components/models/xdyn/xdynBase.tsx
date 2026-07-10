@@ -18,7 +18,7 @@
  *
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
     TextField,
     Typography,
@@ -28,6 +28,7 @@ import { MatrixInput, identity6x6 } from '../../common/props';
 
 export interface XdynBaseParams {
     waveAngle: number;
+    meshDir?: string;
     bodyFrame: { x: number; y: number; z: number };
     hydroCalcPoint: { x: number; y: number; z: number };
     centerOfInertia: { x: number; y: number; z: number };

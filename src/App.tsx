@@ -12,8 +12,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import ModelSelection from "./components/models/modelDashboard";
 import { HomeDashboard } from "./components/home/home_dashboard";
-import InstanceDashboard from "./components/instances/instances_dashboard";
-import { ScenarioDashboard } from "./components/scenarios/scenario_dashboard"
 import "./App.css";
 
 const theme = createTheme({
@@ -29,15 +27,8 @@ const App: React.FC = () => {
         <div className="App-content">
           <Routes>
             <Route path="/models" element={<ModelSelection />} />
-            <Route path="/instaces" element={<InstanceDashboard />} />
-            <Route path="/instances/:name" element={<InstanceDashboard />} />
-            <Route path="/scenarios" element={<ScenarioDashboard />} />
-
-            {/* TODO: Temp route for quick debugging. Currently only support one instance "" */}
             <Route path="/" element={<HomeDashboard />} />
-            {/* <Route path="/" element={<InstanceDashboard />} /> */}
-
-            <Route path="*" element={<InstanceDashboard />} />
+            <Route path="*" element={<HomeDashboard />} />
           </Routes>
         </div>
       </BrowserRouter>

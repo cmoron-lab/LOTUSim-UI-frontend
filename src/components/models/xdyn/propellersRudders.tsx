@@ -111,11 +111,10 @@ export const PropellerWithRudderPanel: React.FC<PropellerWithRuddersPanelProps> 
         value: string | number
     ) => {
         const updated = [...propellerWithRudders];
-        if (numberFields.includes(field)) {
-            updated[index][field] = parseFloat(value as string) || 0;
-        } else {
-            updated[index][field] = value as any;
-        }
+        const newValue: string | number = numberFields.includes(field)
+            ? (parseFloat(value as string) || 0)
+            : value;
+        updated[index] = { ...updated[index], [field]: newValue };
         setPropellerWithRudders(updated);
     };
 

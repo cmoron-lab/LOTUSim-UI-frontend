@@ -78,7 +78,7 @@ export const listScenarios = async (): Promise<string[]> => {
     }
 };
 
-export const createScenario = async (requestBody: Record<string, any>): Promise<boolean> => {
+export const createScenario = async (requestBody: Record<string, unknown>): Promise<boolean> => {
     try {
         const response = await axios.post(`http://${currentIp}:${currentPort}/scenarios`, requestBody);
         return response.status === 200;
@@ -117,7 +117,7 @@ export const listInstances = async (): Promise<string[]> => {
     }
 };
 
-export const createInstance = async (requestBody: Record<string, any>): Promise<boolean> => {
+export const createInstance = async (requestBody: Record<string, unknown>): Promise<boolean> => {
     try {
         const response = await axios.post(`http://${currentIp}:${currentPort}/instances`, requestBody);
         return response.status === 200;
@@ -175,7 +175,7 @@ export const listModels = async (): Promise<string[]> => {
     }
 };
 
-export const createModel = async (requestBody: Record<string, any>, stlFile: File, image: File): Promise<boolean> => {
+export const createModel = async (requestBody: Record<string, unknown>, stlFile: File, image: File): Promise<boolean> => {
     try {
         await axios.post(`http://${currentIp}:${currentPort}/model`, requestBody);
     } catch (error) {
@@ -187,7 +187,7 @@ export const createModel = async (requestBody: Record<string, any>, stlFile: Fil
         const formData = new FormData();
         formData.append('stlFile', stlFile);
         formData.append('image', image);
-        formData.append('modelName', requestBody.modelName);
+        formData.append('modelName', requestBody.modelName as string);
         await axios.post(`http://${currentIp}:${currentPort}/upload`, formData);
 
     } catch (error) {

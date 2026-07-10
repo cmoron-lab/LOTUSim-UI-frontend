@@ -82,11 +82,10 @@ export const PropellerPanel: React.FC<PropellerPanelProps> = ({ propellers, setP
             'diameter',
         ];
 
-        if (numberFields.includes(field)) {
-            updated[index][field] = parseFloat(value as string) || 0;
-        } else {
-            updated[index][field] = value as any;
-        }
+        const newValue: string | number = numberFields.includes(field)
+            ? (parseFloat(value as string) || 0)
+            : value;
+        updated[index] = { ...updated[index], [field]: newValue };
 
         if (field === 'name') {
             const name = value as string;

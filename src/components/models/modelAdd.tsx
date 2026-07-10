@@ -29,7 +29,7 @@
  */
 
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -52,7 +52,7 @@ import { parseMatrix } from '../common/props';
 interface AddModelDialogProps {
     open: boolean;
     onClose: () => void;
-    onSave: (data: any, stlFile: File, image: File) => void;
+    onSave: (data: Record<string, unknown>, stlFile: File, image: File) => void;
 }
 
 /**
@@ -174,11 +174,6 @@ export const AddModelDialog: React.FC<AddModelDialogProps> = ({ open, onClose, o
             return;
         }
 
-        try {
-        } catch (e) {
-            alert('Invalid JSON in propellers/rudders fields');
-            return;
-        }
         try {
             const json = convertToModelRequest();
             onSave(json, stlFile, image);

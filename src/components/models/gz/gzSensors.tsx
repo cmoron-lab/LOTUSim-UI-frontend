@@ -98,7 +98,7 @@ export interface SensorPanelInterface {
     setSensors: React.Dispatch<React.SetStateAction<BaseSensor[]>>;
 }
 
-export const SensorPanel = ({ sensors, setSensors }) => {
+export const SensorPanel: React.FC<SensorPanelInterface> = ({ sensors, setSensors }) => {
     const [newType, setNewType] = useState<SensorType>(SensorType.IMU);
 
     const addSensor = () => {
@@ -186,7 +186,7 @@ export const SensorPanel = ({ sensors, setSensors }) => {
         setSensors(curr => [...curr, fullSensor]);
     };
 
-    const updateSensor = (id: string, field: string, value: any) => {
+    const updateSensor = (id: string, field: string, value: unknown) => {
         setSensors(curr => curr.map(s => s.id === id ? { ...s, [field]: value } : s));
     };
 
@@ -256,7 +256,7 @@ export const SensorPanel = ({ sensors, setSensors }) => {
                             <Box>
                                 <Typography variant="subtitle2">Position</Typography>
                                 <Box display="flex" gap={1}>
-                                    {['x', 'y', 'z'].map(axis => (
+                                    {(['x', 'y', 'z'] as const).map(axis => (
                                         <TextField
                                             key={axis}
                                             label={axis.toUpperCase()}
@@ -284,7 +284,7 @@ export const SensorPanel = ({ sensors, setSensors }) => {
                             <Box>
                                 <Typography variant="subtitle2">Orientation (Quaternion)</Typography>
                                 <Box display="flex" gap={1}>
-                                    {['x', 'y', 'z', 'w'].map(axis => (
+                                    {(['x', 'y', 'z', 'w'] as const).map(axis => (
                                         <TextField
                                             key={axis}
                                             label={axis.toUpperCase()}
@@ -316,26 +316,26 @@ export const SensorPanel = ({ sensors, setSensors }) => {
                                         value={(sensor as IMUSensor).coord_system || ''}
                                         onChange={e => updateSensor(sensor.id, 'coord_system', e.target.value)}
                                     />
-                                    {['linear_noise', 'angular_noise'].map(noiseType => (
+                                    {(['linear_noise', 'angular_noise'] as const).map(noiseType => (
                                         <Box key={noiseType} mt={2}>
                                             <Typography variant="subtitle2">
                                                 {noiseType.replace(/_/g, ' ').toUpperCase()}
                                             </Typography>
-                                            {['mean', 'stddev', 'bias_mean', 'bias_stddev'].map(param => (
+                                            {(['mean', 'stddev', 'bias_mean', 'bias_stddev'] as const).map(param => (
                                                 <Box key={param} mt={1}>
                                                     <Typography variant="body2">
                                                         {param.replace(/_/g, ' ')}
                                                     </Typography>
                                                     <Box display="flex" gap={1}>
-                                                        {['x', 'y', 'z'].map(axis => (
+                                                        {(['x', 'y', 'z'] as const).map(axis => (
                                                             <TextField
                                                                 key={axis}
                                                                 label={axis.toUpperCase()}
                                                                 type="number"
-                                                                value={(sensor as any)[noiseType]?.[param]?.[axis] ?? ''}
+                                                                value={(sensor as IMUSensor)[noiseType]?.[param]?.[axis] ?? ''}
                                                                 onChange={e => {
                                                                     const value = parseFloat(e.target.value);
-                                                                    const currentNoise = (sensor as any)[noiseType] ?? {};
+                                                                    const currentNoise = (sensor as IMUSensor)[noiseType] ?? {} as NoiseVector3;
                                                                     const currentParam = currentNoise[param] ?? { x: 0, y: 0, z: 0 };
 
                                                                     const updatedParam = { ...currentParam, [axis]: value };
@@ -418,10 +418,10 @@ export const SensorPanel = ({ sensors, setSensors }) => {
                                         <TextField
                                             label="Mean"
                                             type="number"
-                                            value={(sensor as any).noise?.mean ?? 0.01}
+                                            value={(sensor as AISSensor).noise?.mean ?? 0.01}
                                             onChange={e => {
                                                 updateSensor(sensor.id, 'noise', {
-                                                    ...(sensor as any).noise,
+                                                    ...(sensor as AISSensor).noise,
                                                     mean: parseFloat(e.target.value)
                                                 });
                                             }}
@@ -431,10 +431,10 @@ export const SensorPanel = ({ sensors, setSensors }) => {
                                         <TextField
                                             label="Stddev"
                                             type="number"
-                                            value={(sensor as any).noise?.stddev ?? 0.0}
+                                            value={(sensor as AISSensor).noise?.stddev ?? 0.0}
                                             onChange={e => {
                                                 updateSensor(sensor.id, 'noise', {
-                                                    ...(sensor as any).noise,
+                                                    ...(sensor as AISSensor).noise,
                                                     stddev: parseFloat(e.target.value)
                                                 });
                                             }}

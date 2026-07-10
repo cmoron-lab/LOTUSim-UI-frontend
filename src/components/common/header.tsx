@@ -51,15 +51,11 @@ const Header: React.FC<HeaderProps> = ({
   const navigate = useNavigate();
 
   const goToHome = () => navigate("/");
-  const goToInstances = () => navigate("/instances");
   const goToModels = () => navigate("/models");
-  const goToScenarios = () => navigate("/scenarios");
 
   const navItems = [
     { label: "Home", onClick: goToHome },
-    // { label: "Instances", onClick: goToInstances },
     { label: "Models", onClick: goToModels },
-    // { label: "Scenarios", onClick: goToScenarios },
   ];
 
 

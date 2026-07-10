@@ -53,7 +53,7 @@ const ModelDashboard: React.FC = () => {
                 const models = await listModels();
                 setFolders(models);
                 setError(null);
-            } catch (err) {
+            } catch {
                 setError("Error fetching folder list");
             } finally {
                 setLoading(false);
@@ -82,6 +82,12 @@ const ModelDashboard: React.FC = () => {
         setOpenEditModelDialog(true);
     };
 
+    // TODO: rename not implemented yet (no backend endpoint). EditDialog's Save
+    // button is unreachable today (Edit action is disabled in modelPanel.tsx).
+    const handleRename = (modelName: string, newName: string) => {
+        console.log(`Rename requested: ${modelName} -> ${newName}`);
+    };
+
     const handleAdd = () => {
         setOpenAddModelDialog(true);
     };
@@ -91,7 +97,7 @@ const ModelDashboard: React.FC = () => {
         setOpenAddModelDialog(false);
     };
 
-    const handleSave = async (requestBody: Record<string, any>, stlFile: File, image: File) => {
+    const handleSave = async (requestBody: Record<string, unknown>, stlFile: File, image: File) => {
         console.log(`Saving model with body:\n`, requestBody);
 
         try {
@@ -125,7 +131,7 @@ const ModelDashboard: React.FC = () => {
                 open={openEditModelDialog}
                 modelName={currentModel}
                 onClose={handleCloseDialog}
-                onSave={handleSave}
+                onSave={handleRename}
             />
             <AddModelDialog
                 open={openAddModelDialog}
