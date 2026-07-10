@@ -26,7 +26,7 @@
  */
 
 import React, { useState, useRef, useEffect } from "react";
-import { MapContainer, TileLayer, LayersControl, Polyline, useMapEvent, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, LayersControl, Polyline, ZoomControl, useMapEvent, useMap } from "react-leaflet";
 import type { Map as LeafletMap } from "leaflet";
 import { VesselData, LatLongPosition } from "../common/interfaces";
 import { MarkerComponent } from "./mapMarker";
@@ -96,8 +96,11 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
         center={center}
         zoom={zoom}
         maxZoom={22}
+        zoomControl={false}
         style={{ height: "100%", width: "100%" }}
       >
+        {/* le coin haut-gauche appartient au panneau Flotte */}
+        <ZoomControl position="bottomleft" />
         <LayersControl position="bottomright">
           <BaseLayer checked name="Dark">
             <TileLayer
