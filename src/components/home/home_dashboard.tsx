@@ -22,10 +22,13 @@
  * - Spawn vessels via right-click on the map.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box } from '@mui/material';
+import type { Map as LeafletMap } from 'leaflet';
 import Header from '../common/header';
 import { Map } from '../map/map';
+import { FleetPanel } from '../map/FleetPanel';
+import { updateTracks, Tracks } from '../map/tracks';
 import SettingsDialog from '../common/SettingsDialog';
 import { getAddress, getInstance, spawnVesselOnInstance } from '../common/apis';
 import { useVesselFeed } from '../common/useVesselFeed';
@@ -44,13 +47,24 @@ export const HomeDashboard: React.FC = () => {
   const [port, setPort] = useState<number>(getAddress().port);
   const [instance, setInstance] = useState<string>(getInstance());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tracks, setTracks] = useState<Tracks>({});
+  const mapRef = useRef<LeafletMap | null>(null);
 
   const { vessels, status } = useVesselFeed(ip, port, instance);
+
+  // Fold each feed snapshot into the trails/speed state.
+  useEffect(() => {
+    setTracks((t) => updateTracks(t, vessels, Date.now()));
+  }, [vessels]);
 
   const handleSaved = (s: { ip: string; port: number; instance: string }) => {
     setIp(s.ip);
     setPort(s.port);
     setInstance(s.instance);
+  };
+
+  const handleFocus = (_name: string, lat: number, lon: number) => {
+    mapRef.current?.flyTo([lat, lon], 17);
   };
 
   /**
@@ -86,8 +100,15 @@ export const HomeDashboard: React.FC = () => {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      <Box sx={{ height: `calc(100vh - ${HEADER_HEIGHT}px)`, width: '100%' }}>
-        <Map {...mapSettings} vesselData={vessels} addVesselFn={spawnVessel} />
+      <Box sx={{ position: 'relative', height: `calc(100vh - ${HEADER_HEIGHT}px)`, width: '100%' }}>
+        <FleetPanel vessels={vessels} tracks={tracks} onFocus={handleFocus} />
+        <Map
+          {...mapSettings}
+          vesselData={vessels}
+          tracks={tracks}
+          addVesselFn={spawnVessel}
+          onMapReady={(m) => (mapRef.current = m)}
+        />
       </Box>
 
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onSaved={handleSaved} />

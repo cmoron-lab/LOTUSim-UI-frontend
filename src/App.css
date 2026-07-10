@@ -38,3 +38,19 @@ body {
   background-repeat: no-repeat;
   display: block;
 }
+
+/* Dark popup chrome so vessel readouts match the ops console (mapMarker.tsx). */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: rgba(30, 41, 59, 0.95);
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: #94a3b8;
+}

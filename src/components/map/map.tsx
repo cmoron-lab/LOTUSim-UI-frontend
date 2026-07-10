@@ -14,23 +14,26 @@
  * ************************************************************************************
  *
  * A React Leaflet-based map component for the Lotusim simulation dashboard.
- * Provides visualization of vessel positions, contextual interactions, and
- * integration with the Add Vessel workflow.
+ * The operational view: a dark basemap by default, per-vessel trajectory
+ * trails, stable markers (keyed by vessel name so popups survive feed ticks),
+ * and the right-click Add Vessel workflow.
  *
  * Features:
- * - Renders an interactive map with OpenStreetMap and satellite tile layers.
- * - Displays vessels as markers (`MarkerComponent`).
- * - Supports right-click context menu to add new vessels.
- * - Integrates `AddVesselMenu` dialog for vessel configuration.
- *
+ * - Dark / OpenStreetMap / Satellite base layers.
+ * - Vessel markers (`MarkerComponent`) with coloured trails (`<Polyline>`).
+ * - Right-click context menu to add new vessels.
+ * - Exposes the Leaflet map instance via `onMapReady` (used for flyTo).
  */
 
-import React, { useState, useRef } from "react";
-import { MapContainer, TileLayer, LayersControl, useMapEvent } from "react-leaflet";
+import React, { useState, useRef, useEffect } from "react";
+import { MapContainer, TileLayer, LayersControl, Polyline, useMapEvent, useMap } from "react-leaflet";
+import type { Map as LeafletMap } from "leaflet";
 import { VesselData, LatLongPosition } from "../common/interfaces";
 import { MarkerComponent } from "./mapMarker";
 import { AddVesselMenu } from "./addVesselMenu";
 import { MapContextMenu } from "./MapContextMenu";
+import { Tracks } from "./tracks";
+import { vesselColor } from "../../theme";
 import "leaflet/dist/leaflet.css";
 import "../../App.css";
 
@@ -40,10 +43,21 @@ interface MapProps {
   center?: [number, number];
   zoom?: number;
   vesselData: VesselData[];
+  tracks: Tracks;
   addVesselFn: (vesselSDF: string, vesselName: string, position: LatLongPosition, lotusim_param: string) => Promise<void>;
+  onMapReady?: (map: LeafletMap) => void;
 }
 
-export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15, vesselData, addVesselFn }) => {
+/** Hands the Leaflet map instance up to the parent once it exists. */
+const MapReadyHandler: React.FC<{ onReady?: (map: LeafletMap) => void }> = ({ onReady }) => {
+  const map = useMap();
+  useEffect(() => {
+    onReady?.(map);
+  }, [map, onReady]);
+  return null;
+};
+
+export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15, vesselData, tracks, addVesselFn, onMapReady }) => {
   const [currentZoom] = useState(zoom);
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const [clickedLatLng, setClickedLatLng] = useState<{ lat: number; lng: number } | null>(null);
@@ -85,7 +99,15 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
         style={{ height: "100%", width: "100%" }}
       >
         <LayersControl position="bottomright">
-          <BaseLayer checked name="OpenStreetMap">
+          <BaseLayer checked name="Dark">
+            <TileLayer
+              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+              maxZoom={22}
+              maxNativeZoom={19}
+            />
+          </BaseLayer>
+          <BaseLayer name="OpenStreetMap">
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
@@ -103,11 +125,27 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
           </BaseLayer>
         </LayersControl>
 
+        <MapReadyHandler onReady={onMapReady} />
         <MapRightClickHandler />
 
-        {vesselData.map((vessel, index) => {
+        {Object.entries(tracks).map(([name, track]) => (
+          <Polyline
+            key={name}
+            positions={track.positions}
+            pathOptions={{ color: vesselColor(name), weight: 2, opacity: 0.7 }}
+          />
+        ))}
+
+        {vesselData.map((vessel) => {
+          const track = tracks[vessel.vessel_name];
           return (
-            <MarkerComponent key={index} vessel={vessel} zoomLevel={currentZoom} />
+            <MarkerComponent
+              key={vessel.vessel_name}
+              vessel={vessel}
+              zoomLevel={currentZoom}
+              speedKn={track?.speedKn}
+              lastSeen={track?.lastSeen}
+            />
           );
         })}
 
