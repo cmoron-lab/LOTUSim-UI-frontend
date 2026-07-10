@@ -58,7 +58,7 @@ const MapReadyHandler: React.FC<{ onReady?: (map: LeafletMap) => void }> = ({ on
 };
 
 export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15, vesselData, tracks, addVesselFn, onMapReady }) => {
-  const [currentZoom] = useState(zoom);
+  const [currentZoom, setCurrentZoom] = useState(zoom);
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const [clickedLatLng, setClickedLatLng] = useState<{ lat: number; lng: number } | null>(null);
   const [isAddVesselMenuOpen, setIsAddVesselMenuOpen] = useState(false);
@@ -74,6 +74,11 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
   const closeAddVesselMenu = () => {
     setIsAddVesselMenuOpen(false);
     setContextMenuPosition(null);
+  };
+
+  const ZoomTracker = () => {
+    useMapEvent('zoom', (e) => setCurrentZoom(e.target.getZoom()));
+    return null;
   };
 
   const MapRightClickHandler = () => {
@@ -130,6 +135,7 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
 
         <MapReadyHandler onReady={onMapReady} />
         <MapRightClickHandler />
+        <ZoomTracker />
 
         {Object.entries(tracks).map(([name, track]) => (
           <Polyline
