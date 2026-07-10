@@ -98,6 +98,10 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+              // Fix local : OSM ne sert pas de tuiles au-delà de z19 alors que la
+              // carte autorise z22 — sur-échantillonner plutôt que 403. Candidat PR upstream.
+              maxZoom={22}
+              maxNativeZoom={19}
             />
           </BaseLayer>
           <BaseLayer name="Satellite">

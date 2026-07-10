@@ -59,7 +59,9 @@ export class WebSocketClient {
         }
         const address = getAddress();
 
-        this.ws = new WebSocket(`ws://${address.ip}:5000`);
+        // Fix local : respecter le port configuré (l'original forçait :5000,
+        // divergent du REST qui suit address.port) — candidat PR upstream.
+        this.ws = new WebSocket(`ws://${address.ip}:${address.port}`);
 
         this.ws.onopen = () => {
             console.log('Connected to WebSocket server');

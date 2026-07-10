@@ -32,7 +32,7 @@ import axios from 'axios';
  * This section defines environment variables, wave, wind, weather.
  */
 let currentIp: string = localStorage.getItem('ip') || 'localhost';
-let currentPort: number = parseInt(localStorage.getItem('port') || '5000', 10);
+let currentPort: number = parseInt(localStorage.getItem('port') || '5050', 10);
 
 export const saveAddress = (ip: string, port: number) => {
     localStorage.setItem('ip', ip);
@@ -43,7 +43,7 @@ export const saveAddress = (ip: string, port: number) => {
 
 export const getAddress = (): { ip: string, port: number } => {
     const ip = localStorage.getItem('ip') || 'localhost';
-    const port = parseInt(localStorage.getItem('port') || '5000', 10);
+    const port = parseInt(localStorage.getItem('port') || '5050', 10);
 
     return { ip, port };
 };
@@ -53,7 +53,7 @@ export const saveInstance = (instance: string) => {
 };
 
 export const getInstance = (): string => {
-    return localStorage.getItem('instance') || '';
+    return localStorage.getItem('instance') || 'lotusim';
 };
 
 /**
