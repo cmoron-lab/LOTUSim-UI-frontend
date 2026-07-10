@@ -32,14 +32,15 @@ import EditDialog from "./modelEdit"
 import AddIcon from '@mui/icons-material/Add';
 import Fab from '@mui/material/Fab';
 import { Box } from '@mui/material';
-import { listModels, createModel, deleteModel, getInstance } from '../common/apis';
+import { listModels, createModel, deleteModel, errorMessage, getInstance } from '../common/apis';
 import { AddModelDialog } from "./modelAdd"
 import SettingsDialog from "../common/SettingsDialog";
+import { useToast } from '../common/toast';
 
 const ModelDashboard: React.FC = () => {
+    const toast = useToast();
     const [folders, setFolders] = React.useState<string[]>([]);
     const [loading, setLoading] = React.useState<boolean>(true);
-    const [error, setError] = React.useState<string | null>(null);
     const [refreshFlag, setRefreshFlag] = React.useState<boolean>(false);
     const [instance, setInstance] = React.useState<string>(getInstance());
     const [settingsOpen, setSettingsOpen] = React.useState<boolean>(false);
@@ -49,34 +50,32 @@ const ModelDashboard: React.FC = () => {
     const [currentModel, setCurrentModel] = React.useState<string>('');
 
 
+    // Runs once per refreshFlag change — a failed fetch toasts once and keeps
+    // the list empty (the dashboard stays usable, e.g. to fix the settings).
     React.useEffect(() => {
         const fetchFolders = async () => {
             try {
                 setLoading(true);
                 const models = await listModels();
                 setFolders(models);
-                setError(null);
-            } catch {
-                setError("Error fetching folder list");
+            } catch (error) {
+                setFolders([]);
+                toast.error(errorMessage(error));
             } finally {
                 setLoading(false);
             }
         };
 
         fetchFolders();
-    }, [refreshFlag]);
+    }, [refreshFlag, toast]);
 
     const handleDelete = async (modelName: string) => {
-        console.log("Delete called");
         try {
-            const result = await deleteModel(modelName);
-            if (result) {
-                setRefreshFlag(prev => !prev);
-            } else {
-                throw new Error("Failed to delete");
-            }
-        } catch (err) {
-            console.error(`Error deleting model "${modelName}":`, err);
+            await deleteModel(modelName);
+            toast.success(`Model ${modelName} deleted`);
+            setRefreshFlag(prev => !prev);
+        } catch (error) {
+            toast.error(errorMessage(error));
         }
     };
 
@@ -100,22 +99,13 @@ const ModelDashboard: React.FC = () => {
         setOpenAddModelDialog(false);
     };
 
+    // Errors propagate to AddModelDialog, which toasts and stays open.
     const handleSave = async (requestBody: Record<string, unknown>, stlFile: File, image: File) => {
-        console.log(`Saving model with body:\n`, requestBody);
-
-        try {
-            // Await the async createModel function to handle errors properly
-            await createModel(requestBody, stlFile, image);
-            setOpenEditModelDialog(false);
-            setRefreshFlag(prev => !prev);
-        } catch (error) {
-            console.error('Failed to create model:', error);
-            // Optionally show some error UI here
-        }
+        await createModel(requestBody, stlFile, image);
+        setRefreshFlag(prev => !prev);
     };
 
     if (loading) return <p>Loading...</p>;
-    if (error) return <p>{error}</p>;
 
     return (
         <Box sx={{ position: 'relative', paddingBottom: '64px', height: '100%', width: '100%' }}>

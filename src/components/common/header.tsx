@@ -23,9 +23,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AppBar, Box, Button, IconButton, Toolbar, Tooltip, Typography } from '@mui/material';
 import DnsRoundedIcon from '@mui/icons-material/DnsRounded';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
-
-/** Live state of the vessel feed. Produced by A3's useVesselFeed hook. */
-export type FeedStatus = 'connecting' | 'online' | 'reconnecting' | 'offline';
+import type { FeedStatus } from './useVesselFeed';
 
 interface HeaderProps {
   instance: string;

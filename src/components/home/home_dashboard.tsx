@@ -22,14 +22,14 @@
  * - Spawn vessels via right-click on the map.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Box } from '@mui/material';
-import Header, { FeedStatus } from '../common/header';
+import Header from '../common/header';
 import { Map } from '../map/map';
 import SettingsDialog from '../common/SettingsDialog';
 import { getAddress, getInstance, spawnVesselOnInstance } from '../common/apis';
-import { WebSocketClient } from '../common/websocket';
-import { VesselData, LatLongPosition } from '../common/interfaces';
+import { useVesselFeed } from '../common/useVesselFeed';
+import { LatLongPosition } from '../common/interfaces';
 
 const HEADER_HEIGHT = 56;
 
@@ -40,30 +40,12 @@ export const HomeDashboard: React.FC = () => {
     zoom: 14,
   };
 
-  const [vesselData, setVesselData] = useState<VesselData[]>([]);
   const [ip, setIp] = useState<string>(getAddress().ip);
   const [port, setPort] = useState<number>(getAddress().port);
   const [instance, setInstance] = useState<string>(getInstance());
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [feedStatus, setFeedStatus] = useState<FeedStatus>('connecting');
 
-  // Persistent WebSocket; reconnects when the connection settings change.
-  // ponytail: feedStatus is a placeholder — 'online' once the socket object
-  // exists, 'connecting' otherwise. A3 replaces WebSocketClient with a
-  // useVesselFeed hook that reports the real connection state.
-  const wsClient = useRef<WebSocketClient | null>(null);
-  useEffect(() => {
-    if (!wsClient.current) {
-      wsClient.current = new WebSocketClient(setVesselData);
-      wsClient.current.connect();
-      setFeedStatus('online');
-    }
-    return () => {
-      wsClient.current?.disconnect();
-      wsClient.current = null;
-      setFeedStatus('connecting');
-    };
-  }, [instance, ip, port]);
+  const { vessels, status } = useVesselFeed(ip, port, instance);
 
   const handleSaved = (s: { ip: string; port: number; instance: string }) => {
     setIp(s.ip);
@@ -72,43 +54,40 @@ export const HomeDashboard: React.FC = () => {
   };
 
   /**
-   * Sends a command to spawn a new vessel on the current instance.
+   * Sends a command to spawn a new vessel on the current instance. Errors
+   * propagate to the caller (AddVesselMenu), which surfaces them as a toast.
    */
-  const spawnVessel = async (
+  const spawnVessel = (
     model_name: string,
     vessel_name: string,
     position: LatLongPosition,
     lotus_param: string,
-  ) => {
-    try {
-      const mascmd = {
-        cmd_type: 0,
-        sdf_string: lotus_param,
-        model_name,
-        vessel_name,
-        geo_point: {
-          latitude: position.latitude,
-          longitude: position.longitude,
-          altitude: position.elevation,
-        },
-        heading: position.heading,
-      };
-      spawnVesselOnInstance(instance, JSON.stringify(mascmd));
-    } catch {
-      console.error('Error sending vessel create cmd');
-    }
+  ): Promise<void> => {
+    const mascmd = {
+      cmd_type: 0,
+      sdf_string: lotus_param,
+      model_name,
+      vessel_name,
+      geo_point: {
+        latitude: position.latitude,
+        longitude: position.longitude,
+        altitude: position.elevation,
+      },
+      heading: position.heading,
+    };
+    return spawnVesselOnInstance(instance, JSON.stringify(mascmd));
   };
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       <Header
         instance={instance}
-        feedStatus={feedStatus}
+        feedStatus={status}
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <Box sx={{ height: `calc(100vh - ${HEADER_HEIGHT}px)`, width: '100%' }}>
-        <Map {...mapSettings} vesselData={vesselData} addVesselFn={spawnVessel} />
+        <Map {...mapSettings} vesselData={vessels} addVesselFn={spawnVessel} />
       </Box>
 
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onSaved={handleSaved} />

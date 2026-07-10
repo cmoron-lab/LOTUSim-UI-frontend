@@ -47,12 +47,14 @@ import { XdynBasePanel, XdynBaseParams, defaultXdynBaseParams } from './xdyn/xdy
 import { PropellerWithRudderPanel, PropellerWithRudder } from './xdyn/propellersRudders';
 import { ControllSurface, ControllSurfacePanel } from './xdyn/controllSurfaces';
 import { parseMatrix } from '../common/props';
+import { errorMessage } from '../common/apis';
+import { useToast } from '../common/toast';
 
 
 interface AddModelDialogProps {
     open: boolean;
     onClose: () => void;
-    onSave: (data: Record<string, unknown>, stlFile: File, image: File) => void;
+    onSave: (data: Record<string, unknown>, stlFile: File, image: File) => Promise<void>;
 }
 
 /**
@@ -74,6 +76,7 @@ interface AddModelDialogProps {
  * Converts state to structured JSON when saving and passes it to `onSave`.
  */
 export const AddModelDialog: React.FC<AddModelDialogProps> = ({ open, onClose, onSave }) => {
+    const toast = useToast();
     // Gazebo stuff
     const [modelName, setModelName] = useState('');
     const [stlFile, setStlFile] = useState<File | null>(null);
@@ -176,10 +179,12 @@ export const AddModelDialog: React.FC<AddModelDialogProps> = ({ open, onClose, o
 
         try {
             const json = convertToModelRequest();
-            onSave(json, stlFile, image);
+            await onSave(json, stlFile, image);
+            toast.success(`Model ${modelName} created`);
             onClose();
         } catch (e) {
-            alert('Error processing data: ' + (e as Error).message);
+            // Stay open so the user can fix the form and retry.
+            toast.error(errorMessage(e));
         }
     };
 

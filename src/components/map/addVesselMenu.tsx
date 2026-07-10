@@ -48,7 +48,8 @@ import {
 } from "@mui/material";
 import Grid from '@mui/material/Grid2';
 import { LatLongPosition } from "../common/interfaces";
-import { listModels } from "../common/apis";
+import { errorMessage, listModels } from "../common/apis";
+import { useToast } from "../common/toast";
 
 const connectionTypes = ["TCPIP", "ROS2"];
 
@@ -119,7 +120,7 @@ const PositionFields = ({
 interface AddVesselMenuProps {
     open: boolean;
     onClose: () => void;
-    onAddVessel: (model_name: string, vesselName: string, position: LatLongPosition, lotus_param: string) => void;
+    onAddVessel: (model_name: string, vesselName: string, position: LatLongPosition, lotus_param: string) => Promise<void>;
     clickedLatLng: { lat: number; lng: number } | null;
 }
 
@@ -134,6 +135,7 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
     onAddVessel,
     clickedLatLng
 }) => {
+    const toast = useToast();
     const [model, setModel] = useState("");
     const [modelList, setModelList] = useState<string[]>([]);
     const [vesselName, setVesselName] = useState("");
@@ -171,17 +173,13 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
         .filter(([, enabled]) => enabled)
         .map(([mode]) => mode.charAt(0).toUpperCase() + mode.slice(1));
 
+    // Runs once per dialog opening (the menu is mounted on open) — a failed
+    // fetch toasts once and leaves the model list empty.
     useEffect(() => {
-        const fetchModels = async () => {
-            try {
-                const models = await listModels();
-                setModelList(models);
-            } catch (error) {
-                console.error("Error fetching models:", error);
-            }
-        };
-        fetchModels();
-    }, []);
+        listModels()
+            .then(setModelList)
+            .catch((error) => toast.error(errorMessage(error)));
+    }, [toast]);
 
     const handlePositionChange = (e: React.ChangeEvent<HTMLInputElement>, field: keyof LatLongPosition) => {
         const input = e.target.value;
@@ -342,10 +340,16 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
     };
 
 
-    const handleAddVessel = () => {
+    const handleAddVessel = async () => {
         const lotus_param = generateLotusParamXML();
-        onAddVessel(model, vesselName, position, lotus_param);
-        onClose();
+        try {
+            await onAddVessel(model, vesselName, position, lotus_param);
+            toast.success(`Vessel ${vesselName} created`);
+            onClose();
+        } catch (error) {
+            // Stay open so the user can fix the form and retry.
+            toast.error(errorMessage(error));
+        }
     };
 
     return (

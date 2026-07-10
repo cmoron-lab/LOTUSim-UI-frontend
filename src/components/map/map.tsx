@@ -40,7 +40,7 @@ interface MapProps {
   center?: [number, number];
   zoom?: number;
   vesselData: VesselData[];
-  addVesselFn: (vesselSDF: string, vesselName: string, position: LatLongPosition, lotusim_param: string) => void;
+  addVesselFn: (vesselSDF: string, vesselName: string, position: LatLongPosition, lotusim_param: string) => Promise<void>;
 }
 
 export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15, vesselData, addVesselFn }) => {
@@ -60,11 +60,6 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
   const closeAddVesselMenu = () => {
     setIsAddVesselMenuOpen(false);
     setContextMenuPosition(null);
-  };
-
-  const addVessel = (model_name: string, vesselName: string, position: LatLongPosition, lotusim_param: string) => {
-    addVesselFn(model_name, vesselName, position, lotusim_param);
-    closeAddVesselMenu();
   };
 
   const MapRightClickHandler = () => {
@@ -129,7 +124,7 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
           <AddVesselMenu
             open={isAddVesselMenuOpen}
             onClose={closeAddVesselMenu}
-            onAddVessel={addVessel}
+            onAddVessel={addVesselFn}
             clickedLatLng={clickedLatLng}
           />
         )}

@@ -56,7 +56,8 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({ open, onClose, onSaved 
     setIp(addr.ip);
     setPort(String(addr.port));
     setInstance(getInstance());
-    listInstances().then(setInstances); // best effort — returns [] if backend down
+    // Best effort — backend down means free-text input, silently.
+    listInstances().then(setInstances).catch(() => setInstances([]));
   }, [open]);
 
   const ipError = ip.trim().length === 0;
