@@ -26,7 +26,9 @@
  */
 
 import React from "react";
-import { ClickAwayListener, Paper, List, ListItem, ListItemButton, ListItemText } from "@mui/material";
+import { ClickAwayListener, Paper, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from "@mui/material";
+import AddIcon from '@mui/icons-material/Add';
+import CloseIcon from '@mui/icons-material/Close';
 
 interface Props {
     position: { x: number; y: number };
@@ -42,15 +44,33 @@ interface Props {
  */
 export const MapContextMenu: React.FC<Props> = ({ position, onAdd, onClose }) => (
     <ClickAwayListener onClickAway={onClose}>
-        <Paper elevation={3} style={{ position: "absolute", top: position.y, left: position.x, zIndex: 1000 }}>
-            <List component="nav">
-                <ListItem>
-                    <ListItemButton onClick={onAdd}>
+        <Paper
+            elevation={8}
+            sx={{
+                position: "absolute",
+                top: position.y,
+                left: position.x,
+                zIndex: 1000,
+                borderRadius: '10px',
+                minWidth: 180,
+                overflow: 'hidden',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+            }}
+        >
+            <List component="nav" disablePadding>
+                <ListItem disablePadding>
+                    <ListItemButton onClick={onAdd} sx={{ '&:hover': { backgroundColor: 'rgba(56,189,248,0.08)' } }}>
+                        <ListItemIcon sx={{ minWidth: 32, color: 'primary.main' }}>
+                            <AddIcon fontSize="small" />
+                        </ListItemIcon>
                         <ListItemText primary="Add Vessel" />
                     </ListItemButton>
                 </ListItem>
-                <ListItem>
-                    <ListItemButton onClick={onClose}>
+                <ListItem disablePadding>
+                    <ListItemButton onClick={onClose} sx={{ '&:hover': { backgroundColor: 'rgba(148,163,184,0.08)' } }}>
+                        <ListItemIcon sx={{ minWidth: 32, color: 'text.secondary' }}>
+                            <CloseIcon fontSize="small" />
+                        </ListItemIcon>
                         <ListItemText primary="Cancel" />
                     </ListItemButton>
                 </ListItem>

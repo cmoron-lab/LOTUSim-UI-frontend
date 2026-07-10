@@ -35,6 +35,8 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
+    Divider,
+    Typography,
     TextField,
     Button,
     Checkbox,
@@ -198,6 +200,9 @@ export const AddModelDialog: React.FC<AddModelDialogProps> = ({ open, onClose, o
                     width: '100%',
                     maxWidth: '100%',
                 }}>
+                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                    Identity
+                </Typography>
                 <TextField
                     label="Model Name"
                     value={modelName}
@@ -207,8 +212,22 @@ export const AddModelDialog: React.FC<AddModelDialogProps> = ({ open, onClose, o
                     required
                 />
 
+                <Divider sx={{ my: 3 }} />
+                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+                    Model files
+                </Typography>
                 <GzBasePanel stlFile={stlFile} image={image} setSTL={setStlFile} setImage={setImage} />
+
+                <Divider sx={{ my: 3 }} />
+                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+                    Sensors
+                </Typography>
                 <SensorPanel sensors={sensors} setSensors={setSensors} />
+
+                <Divider sx={{ my: 3 }} />
+                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+                    Physics engine
+                </Typography>
                 <FormControlLabel
                     control={
                         <Checkbox

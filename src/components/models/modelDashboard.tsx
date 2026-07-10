@@ -20,7 +20,7 @@
  * - Supports creating, editing, and deleting models.
  * - Integrates AddModelDialog and EditDialog for model creation and modification.
  * - Uses ModelPanels to show models and provide edit/delete actions.
- * - Uses a floating action button (FAB) to add a new model.
+ * - Page header has an "Add model" button to open AddModelDialog.
  * - Fetches model list from backend APIs (listModels, createModel, deleteModel).
  *
  */
@@ -30,8 +30,7 @@ import Header from "../common/header";
 import ModelPanels from "./modelPanel"
 import EditDialog from "./modelEdit"
 import AddIcon from '@mui/icons-material/Add';
-import Fab from '@mui/material/Fab';
-import { Box } from '@mui/material';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { listModels, createModel, deleteModel, errorMessage, getInstance } from '../common/apis';
 import { AddModelDialog } from "./modelAdd"
 import SettingsDialog from "../common/SettingsDialog";
@@ -105,21 +104,32 @@ const ModelDashboard: React.FC = () => {
         setRefreshFlag(prev => !prev);
     };
 
-    if (loading) return <p>Loading...</p>;
-
     return (
-        <Box sx={{ position: 'relative', paddingBottom: '64px', height: '100%', width: '100%' }}>
+        <Box sx={{ height: '100%', width: '100%', overflowY: 'auto' }}>
             <Header instance={instance} onOpenSettings={() => setSettingsOpen(true)} />
-            <ModelPanels model_name_list={folders} handleDelete={handleDelete} handleEdit={handleEdit} />
-            <Fab
-                color="primary"
-                aria-label="add"
-                sx={{ position: 'fixed', bottom: 16, right: 16 }}
-                size='large'
-                onClick={handleAdd}
-            >
-                <AddIcon />
-            </Fab>
+            <Box sx={{ maxWidth: 1200, mx: 'auto', px: 3, py: 4 }}>
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 3, gap: 2 }}>
+                    <Box>
+                        <Typography variant="h5" sx={{ fontWeight: 600 }}>Models</Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Vessel models available to the simulation
+                        </Typography>
+                    </Box>
+                    <Button variant="contained" startIcon={<AddIcon />} onClick={handleAdd}>
+                        Add model
+                    </Button>
+                </Box>
+
+                {loading ? (
+                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 2 }}>
+                        {[0, 1, 2, 3].map((i) => (
+                            <Skeleton key={i} variant="rectangular" height={220} sx={{ borderRadius: '10px' }} />
+                        ))}
+                    </Box>
+                ) : (
+                    <ModelPanels model_name_list={folders} handleDelete={handleDelete} handleEdit={handleEdit} />
+                )}
+            </Box>
             <EditDialog
                 open={openEditModelDialog}
                 modelName={currentModel}

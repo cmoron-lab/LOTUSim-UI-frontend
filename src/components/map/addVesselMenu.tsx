@@ -32,7 +32,10 @@
 import React, { useState, useEffect } from "react";
 import {
     Dialog,
+    DialogTitle,
     DialogContent,
+    DialogActions,
+    Divider,
     Button,
     TextField,
     MenuItem,
@@ -40,6 +43,7 @@ import {
     InputLabel,
     FormControl,
     Box,
+    Stack,
     Typography,
     FormGroup,
     FormControlLabel,
@@ -52,6 +56,12 @@ import { errorMessage, listModels } from "../common/apis";
 import { useToast } from "../common/toast";
 
 const connectionTypes = ["TCPIP", "ROS2"];
+
+const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+    <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+        {children}
+    </Typography>
+);
 
 const InputField = ({
     label,
@@ -354,8 +364,9 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-            <DialogContent sx={{ overflowX: "hidden", overflowY: "auto" }}>
-                <Typography variant="h6" fontWeight="bold" mb={1}>Vessel Info</Typography>
+            <DialogTitle>Add vessel</DialogTitle>
+            <DialogContent dividers sx={{ overflowX: "hidden", overflowY: "auto" }}>
+                <SectionTitle>Identity</SectionTitle>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 6 }}>
                         <SelectField label="Model" value={model} onChange={(e: SelectChangeEvent<string>) =>
@@ -367,46 +378,48 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                     </Grid>
                 </Grid>
 
-                <Typography variant="h6" fontWeight="bold" mt={2} mb={1}>Position</Typography>
+                <Divider sx={{ my: 3 }} />
+                <SectionTitle>Position</SectionTitle>
                 <PositionFields position={position} onChange={handlePositionChange} />
 
-                <Typography variant="h6" fontWeight="bold" mt={3} mb={1}>Lotusim Plugin Params</Typography>
+                <Divider sx={{ my: 3 }} />
+                <SectionTitle>Rendering engine</SectionTitle>
                 <FormGroup>
-                    {/* --- RENDERING ENGINE --- */}
-                    <Box sx={{ border: "1px solid #ccc", borderRadius: 2, p: 2, mb: 2 }}>
+                    <Box sx={{ border: "1px solid #334155", borderRadius: 2, p: 2 }}>
                         <FormControlLabel
                             control={<Checkbox checked={plugins["rendering engine"]} onChange={handleCheckboxChange} name="rendering engine" />}
                             label="Rendering Engine"
                         />
                         {plugins["rendering engine"] && (
-                            <>
+                            <Stack spacing={2} sx={{ mt: 2 }}>
                                 <TextField
                                     label="Renderer Type Name"
                                     value={rendererType}
                                     onChange={(e) =>
                                         setRendererType(e.target.value)}
                                     fullWidth
-                                    sx={{ mt: 2 }}
                                 />
                                 <FormControlLabel
                                     control={<Checkbox checked={publishRender} onChange={(e) => setPublishRender(e.target.checked)} />}
                                     label="Publish Render"
-                                    sx={{ mt: 1 }}
                                 />
-                            </>
+                            </Stack>
                         )}
                     </Box>
+                </FormGroup>
 
-                    {/* --- PHYSICS ENGINE --- */}
-                    <Box sx={{ border: "1px solid #ccc", borderRadius: 2, p: 2, mb: 2 }}>
+                <Divider sx={{ my: 3 }} />
+                <SectionTitle>Physics engine</SectionTitle>
+                <FormGroup>
+                    <Box sx={{ border: "1px solid #334155", borderRadius: 2, p: 2 }}>
                         <FormControlLabel
                             control={<Checkbox checked={plugins["physics engine"]} onChange={handleCheckboxChange} name="physics engine" />}
                             label="Physics Engine"
                         />
                         {plugins["physics engine"] && (
-                            <>
+                            <Stack spacing={2} sx={{ mt: 2 }}>
                                 {physicsModeKeys.map((mode) => (
-                                    <Box key={mode} sx={{ border: "1px solid #ccc", borderRadius: 2, p: 2, mb: 2 }}>
+                                    <Box key={mode} sx={{ border: "1px solid #334155", borderRadius: 2, p: 2 }}>
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
@@ -419,8 +432,8 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                             label={`Enable ${mode.charAt(0).toUpperCase() + mode.slice(1)} Mode`}
                                         />
                                         {physicsModes[mode] && (
-                                            <>
-                                                <FormControl fullWidth sx={{ mt: 2 }}>
+                                            <Stack spacing={2} sx={{ mt: 2 }}>
+                                                <FormControl fullWidth>
                                                     <InputLabel>Connection Type</InputLabel>
                                                     <Select
                                                         value={physicsConfig[mode].connectionType}
@@ -441,7 +454,6 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                                         handlePhysicsConfigChange(mode, "uri", e.target.value)
                                                     }
                                                     fullWidth
-                                                    sx={{ mt: 2 }}
                                                 />
 
                                                 <TextField
@@ -455,14 +467,13 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                                         )
                                                     }
                                                     fullWidth
-                                                    sx={{ mt: 2 }}
                                                 />
-                                            </>
+                                            </Stack>
                                         )}
                                     </Box>
                                 ))}
 
-                                <FormControl fullWidth sx={{ mt: 2 }}>
+                                <FormControl fullWidth>
                                     <InputLabel>Initial State</InputLabel>
                                     <Select
                                         value={initState}
@@ -474,12 +485,15 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                         ))}
                                     </Select>
                                 </FormControl>
-                            </>
+                            </Stack>
                         )}
                     </Box>
+                </FormGroup>
 
-                    {/* --- WAYPOINT FOLLOWER --- */}
-                    <Box sx={{ border: "1px solid #ccc", borderRadius: 2, p: 2, mb: 2 }}>
+                <Divider sx={{ my: 3 }} />
+                <SectionTitle>Waypoint follower</SectionTitle>
+                <FormGroup>
+                    <Box sx={{ border: "1px solid #334155", borderRadius: 2, p: 2 }}>
                         <FormControlLabel
                             control={
                                 <Checkbox
@@ -493,7 +507,7 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                         />
 
                         {waypointFollower.enabled && (
-                            <Box sx={{ mt: -2 }}>
+                            <Stack spacing={2} sx={{ mt: 2 }}>
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -504,7 +518,6 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                         />
                                     }
                                     label="Loop"
-                                    sx={{ mt: 2 }}
                                 />
 
                                 <TextField
@@ -518,7 +531,6 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                         }))
                                     }
                                     fullWidth
-                                    sx={{ mt: 2 }}
                                 />
 
                                 <TextField
@@ -532,7 +544,6 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                         }))
                                     }
                                     fullWidth
-                                    sx={{ mt: 2 }}
                                 />
 
                                 <TextField
@@ -546,10 +557,9 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                         }))
                                     }
                                     fullWidth
-                                    sx={{ mt: 2 }}
                                 />
 
-                                <FormControl fullWidth sx={{ mt: 2 }}>
+                                <FormControl fullWidth>
                                     <InputLabel>Mode</InputLabel>
                                     <Select
                                         value={waypointFollower.mode}
@@ -565,7 +575,7 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                 </FormControl>
 
                                 {waypointFollower.mode === "waypoints" && (
-                                    <Box sx={{ mt: 2 }}>
+                                    <Box>
                                         <Typography variant="subtitle1" fontWeight="bold" mb={1}>Waypoints</Typography>
                                         {waypointFollower.waypoints.map((wp, idx) => (
                                             <Grid container spacing={2} key={idx} sx={{ mb: 1 }}>
@@ -618,7 +628,7 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                 )}
 
                                 {waypointFollower.mode === "line" && (
-                                    <Box sx={{ mt: 2 }}>
+                                    <Stack spacing={2}>
                                         <TextField
                                             type="number"
                                             label="Direction"
@@ -630,7 +640,6 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                                 }))
                                             }
                                             fullWidth
-                                            sx={{ mb: 2 }}
                                         />
                                         <TextField
                                             type="number"
@@ -644,39 +653,36 @@ export const AddVesselMenu: React.FC<AddVesselMenuProps> = ({
                                             }
                                             fullWidth
                                         />
-                                    </Box>
+                                    </Stack>
                                 )}
 
                                 {waypointFollower.mode === "circle" && (
-                                    <Box sx={{ mt: 2 }}>
-                                        <TextField
-                                            type="number"
-                                            label="Radius"
-                                            value={waypointFollower.circle.radius}
-                                            onChange={(e) =>
-                                                setWaypointFollower((prev) => ({
-                                                    ...prev,
-                                                    circle: { radius: parseFloat(e.target.value) || 0 }
-                                                }))
-                                            }
-                                            fullWidth
-                                        />
-                                    </Box>
+                                    <TextField
+                                        type="number"
+                                        label="Radius"
+                                        value={waypointFollower.circle.radius}
+                                        onChange={(e) =>
+                                            setWaypointFollower((prev) => ({
+                                                ...prev,
+                                                circle: { radius: parseFloat(e.target.value) || 0 }
+                                            }))
+                                        }
+                                        fullWidth
+                                    />
                                 )}
-                            </Box>
+                            </Stack>
                         )}
                     </Box>
                 </FormGroup>
-
-                <Box display="flex" gap={2} mt={4}>
-                    <Button variant="contained" color="primary" onClick={handleAddVessel} sx={{ flex: 1 }}>
-                        Add Vessel
-                    </Button>
-                    <Button variant="outlined" color="secondary" onClick={onClose} sx={{ flex: 1 }}>
-                        Cancel
-                    </Button>
-                </Box>
             </DialogContent>
+            <DialogActions sx={{ px: 3, pb: 2 }}>
+                <Button onClick={onClose} color="inherit">
+                    Cancel
+                </Button>
+                <Button variant="contained" color="primary" onClick={handleAddVessel}>
+                    Add Vessel
+                </Button>
+            </DialogActions>
         </Dialog>
     );
 };
