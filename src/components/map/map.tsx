@@ -59,6 +59,11 @@ const MapReadyHandler: React.FC<{ onReady?: (map: LeafletMap) => void }> = ({ on
 
 export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15, vesselData, tracks, addVesselFn, onMapReady }) => {
   const [currentZoom, setCurrentZoom] = useState(zoom);
+  // Calque de fond : choix persisté, OSM standard par défaut.
+  const [baseLayer] = useState(() => {
+    const saved = localStorage.getItem('baseLayer');
+    return saved && ["OpenStreetMap", "Dark", "Satellite"].includes(saved) ? saved : "OpenStreetMap";
+  });
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const [clickedLatLng, setClickedLatLng] = useState<{ lat: number; lng: number } | null>(null);
   const [isAddVesselMenuOpen, setIsAddVesselMenuOpen] = useState(false);
@@ -78,6 +83,11 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
 
   const ZoomTracker = () => {
     useMapEvent('zoom', (e) => setCurrentZoom(e.target.getZoom()));
+    return null;
+  };
+
+  const BaseLayerTracker = () => {
+    useMapEvent('baselayerchange', (e) => localStorage.setItem('baseLayer', e.name));
     return null;
   };
 
@@ -107,15 +117,7 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
         {/* le coin haut-gauche appartient au panneau Flotte */}
         <ZoomControl position="bottomleft" />
         <LayersControl position="bottomright">
-          <BaseLayer checked name="Dark">
-            <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-              attribution='&copy; OpenStreetMap contributors &copy; CARTO'
-              maxZoom={22}
-              maxNativeZoom={19}
-            />
-          </BaseLayer>
-          <BaseLayer name="OpenStreetMap">
+          <BaseLayer checked={baseLayer === "OpenStreetMap"} name="OpenStreetMap">
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
@@ -125,13 +127,22 @@ export const Map: React.FC<MapProps> = ({ center = [1.2421, 103.7198], zoom = 15
               maxNativeZoom={19}
             />
           </BaseLayer>
-          <BaseLayer name="Satellite">
+          <BaseLayer checked={baseLayer === "Dark"} name="Dark">
+            <TileLayer
+              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+              maxZoom={22}
+              maxNativeZoom={19}
+            />
+          </BaseLayer>
+          <BaseLayer checked={baseLayer === "Satellite"} name="Satellite">
             <TileLayer
               url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
               attribution='&copy; <a href="https://www.esri.com/en-us/arcgis/about-arcgis/overview">Esri</a>'
             />
           </BaseLayer>
         </LayersControl>
+        <BaseLayerTracker />
 
         <MapReadyHandler onReady={onMapReady} />
         <MapRightClickHandler />
