@@ -31,6 +31,7 @@ import {
   TileLayer,
   LayersControl,
   Polyline,
+  ZoomControl,
   useMapEvent,
   useMap,
 } from 'react-leaflet';
@@ -277,8 +278,12 @@ export const Map = forwardRef<MapHandle, MapProps>(
           zoom={zoom}
           maxZoom={21} // ← raised from 18
           worldCopyJump={true}
+          zoomControl={false}
           style={{ height: '100%', width: '100%' }}
         >
+          {/* Bottom-left, because the top-left corner belongs to the fleet panel. Leaflet
+              puts its zoom control there by default, where the two overlap. */}
+          <ZoomControl position="bottomleft" />
           <LayersControl position="bottomright">
             <BaseLayer checked={initialBaseLayer === 'OpenStreetMap'} name="OpenStreetMap">
               <TileLayer

@@ -70,11 +70,25 @@ const ModelPanels: React.FC<ModelPanelsProps> = ({ modelNameList, handleDelete }
   const { ip, port } = getAddress();
 
   return (
-    <ImageList style={{ width: '100%', height: '100%' }} cols={cols} rowHeight={300}>
+    <ImageList
+      // The grid used to run edge to edge with no gutter, so the tiles read as one
+      // unbroken sheet rather than as cards.
+      sx={{ width: '100%', height: '100%', m: 0, p: 2 }}
+      cols={cols}
+      rowHeight={300}
+      gap={16}
+    >
       {models.map((modelName) => (
         <ImageListItem
           key={modelName}
-          style={{ height: '500px', width: '100%', overflow: 'hidden' }}
+          sx={{
+            height: 300,
+            width: '100%',
+            overflow: 'hidden',
+            borderRadius: 2,
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
         >
           <img
             src={`http://${ip}:${port}/models/${modelName}/preview`}
@@ -93,7 +107,8 @@ const ModelPanels: React.FC<ModelPanelsProps> = ({ modelNameList, handleDelete }
               placeholder.textContent = 'No image is found';
               // Built by hand rather than rendered, so the palette has to be read out of
               // the theme here instead of coming from an sx prop.
-              placeholder.style.cssText = `width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:${theme.palette.text.secondary};background:${theme.palette.background.default};font-size:50px;`;
+              // 50px here filled the whole tile and wrapped mid-sentence.
+              placeholder.style.cssText = `width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:${theme.palette.text.secondary};background:${theme.palette.background.default};font-size:0.875rem;`;
               target.parentElement?.insertBefore(placeholder, target);
             }}
           />

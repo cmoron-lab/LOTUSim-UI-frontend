@@ -217,8 +217,8 @@ export const SensorPanel: React.FC<SensorPanelInterface> = ({ sensors, setSensor
       </Box>
 
       {sensors.map((sensor) => (
-        <Box key={sensor.id} mb={2} border="1px solid #ddd" borderRadius={1}>
-          <Box display="flex" alignItems="center" p={1} bgcolor="#f7f7f7">
+        <Box key={sensor.id} mb={2} border={1} borderColor="divider" borderRadius={1}>
+          <Box display="flex" alignItems="center" p={1} bgcolor="background.paper">
             <IconButton size="small" onClick={() => toggleOpen(sensor.id)}>
               {sensor.open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
             </IconButton>

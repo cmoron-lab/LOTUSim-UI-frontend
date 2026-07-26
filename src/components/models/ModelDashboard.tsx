@@ -92,7 +92,6 @@ const ModelDashboard: React.FC = () => {
         paddingBottom: '64px',
         height: '100%',
         width: '100%',
-        backgroundColor: '#494949ff',
       }}
     >
       <Header />

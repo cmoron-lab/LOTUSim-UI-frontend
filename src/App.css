@@ -55,6 +55,47 @@ body {
   display: block;
 }
 
+/* Leaflet builds its own controls, so CSS is the only way to reach them. Left alone
+ * they are white chrome with a grey border -- a light-theme widget sitting on a dark
+ * console, which is exactly how they looked. */
+.leaflet-bar,
+.leaflet-control-layers {
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid #334155;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:link,
+.leaflet-bar a:visited {
+  background: transparent;
+  color: #e2e8f0;
+  border-bottom-color: #334155;
+}
+
+.leaflet-bar a:hover {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+}
+
+/* The layers icon is a dark raster, invisible on a dark panel. */
+.leaflet-control-layers-toggle {
+  filter: invert(1) brightness(1.6);
+}
+
+.leaflet-control-layers-expanded {
+  color: #e2e8f0;
+}
+
+.leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.8) !important;
+  color: #94a3b8;
+}
+
+.leaflet-control-attribution a {
+  color: #38bdf8;
+}
+
 /* Dark popup chrome, so a vessel readout matches the console around it. Leaflet owns
  * this markup; there is no React seam to style instead. */
 .leaflet-popup-content-wrapper,
