@@ -33,6 +33,7 @@ import { listScenarios, listInstances, sendMASCommand, saveInstance } from '../.
 import { useToast } from '../../context/ToastContext';
 import { WebSocketClient } from '../../services/websocketClient';
 import { Agent, MASCmd, VesselPosition } from '../../types';
+import { Tracks, updateTracks } from '../map/tracks';
 
 /**
  * HomeDashboard Component
@@ -66,6 +67,7 @@ export const HomeDashboard: React.FC = () => {
   const [scenarios, setScenarios] = React.useState<string[]>([]);
   const [instances, setInstances] = React.useState<string[]>([]);
   const [VesselPosition, setVesselPosition] = useState<Map<string, VesselPosition>>(new Map());
+  const [tracks, setTracks] = useState<Tracks>({});
 
   // TODO: remove the default lotusim instance selected
   const [selectedInstance, setSelectedInstance] = useState<string>('lotusim');
@@ -79,6 +81,9 @@ export const HomeDashboard: React.FC = () => {
    */
   const updateVesselPosition = (newData: VesselPosition[]) => {
     setVesselPosition(new Map(newData.map((v) => [v.vesselName, v])));
+    // Trails are derived from the very frame the markers are drawn from, so the
+    // two can never disagree about where a vessel has been.
+    setTracks((prev) => updateTracks(prev, newData, Date.now()));
   };
 
   /**
@@ -103,10 +108,16 @@ export const HomeDashboard: React.FC = () => {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length === 2 && parsed.every((v) => typeof v === 'number')) {
+        if (
+          Array.isArray(parsed) &&
+          parsed.length === 2 &&
+          parsed.every((v) => typeof v === 'number')
+        ) {
           setFlyTo(parsed as [number, number]);
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
   }, []);
 
@@ -132,16 +143,15 @@ export const HomeDashboard: React.FC = () => {
    * @param position - Latitude, longitude, altitude, and heading.
    * @param lotus_param - String containing SDF parameters for the vessel.
    */
-  const spawnVessel = async (
-    agent: Agent
-  ): Promise<void> => {
+  const spawnVessel = async (agent: Agent): Promise<void> => {
     const cmd: MASCmd = {
       cmdType: 0,
       sdfString: agent.generateLotusParamXML(),
       modelName: agent.model,
-      vesselName:agent.name,
+      vesselName: agent.name,
       entity: 0, // Placeholder. Not used
-      vesselPosition: { // Placeholder. Not used
+      vesselPosition: {
+        // Placeholder. Not used
         position: { x: 0, y: 0, z: 0 },
         orientation: { x: 0, y: 0, z: 0, w: 1 },
       },
@@ -192,6 +202,7 @@ export const HomeDashboard: React.FC = () => {
           <MapComponent
             {...mapSettings}
             VesselPosition={VesselPosition}
+            tracks={tracks}
             addVesselFn={spawnVessel}
             removeVesselFn={deleteVessel}
             flyTo={flyTo}
