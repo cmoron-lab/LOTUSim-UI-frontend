@@ -86,7 +86,7 @@ const SideBar: React.FC<SideBarProps> = ({
   const [ip, setIp] = useState<string>(getAddress().ip);
   const [port, setPort] = useState<number>(getAddress().port);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { showError } = useToast();  
+  const { showError } = useToast();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm')); // < 600px
 
@@ -221,11 +221,13 @@ const SideBar: React.FC<SideBarProps> = ({
           onChange={handleScenarioChange}
           label="Launch Scenario"
         >
-          {scenarios?.length ?(scenarios.map((scenario, index) => (
-            <MenuItem key={index} value={scenario}>
-              {scenario}
-            </MenuItem>
-          ))) : (
+          {scenarios?.length ? (
+            scenarios.map((scenario, index) => (
+              <MenuItem key={index} value={scenario}>
+                {scenario}
+              </MenuItem>
+            ))
+          ) : (
             <MenuItem disabled>
               <em>No scenario available</em>
             </MenuItem>
@@ -315,9 +317,12 @@ const SideBar: React.FC<SideBarProps> = ({
             top: 70,
             left: 10,
             zIndex: 1200,
-            backgroundColor: 'rgba(255,255,255,0.85)',
+            // Sits over the map, so it needs its own surface and edge.
+            backgroundColor: 'background.paper',
+            border: 1,
+            borderColor: 'divider',
             boxShadow: 2,
-            '&:hover': { backgroundColor: 'rgba(255,255,255,1)' },
+            '&:hover': { backgroundColor: 'background.default' },
           }}
         >
           <MenuIcon />
@@ -331,7 +336,6 @@ const SideBar: React.FC<SideBarProps> = ({
             paper: {
               sx: {
                 width: 260,
-                backgroundColor: '#f4f4f4',
                 marginTop: '64px',
                 height: 'calc(100% - 64px)',
               },
@@ -351,7 +355,6 @@ const SideBar: React.FC<SideBarProps> = ({
       sx={{
         width: { sm: '180px', md: '210px', lg: '240px' },
         flexShrink: 0,
-        backgroundColor: '#f4f4f4',
         overflow: 'auto',
         height: '100%',
         display: 'flex',

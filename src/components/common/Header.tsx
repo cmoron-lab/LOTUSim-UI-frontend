@@ -43,11 +43,7 @@ interface HeaderProps {
  *    textPrimaryColor="#FFFFFF"
  * />
  */
-const Header: React.FC<HeaderProps> = ({
-  backgroundPrimaryColor = '#282c34',
-  textPrimaryColor = '#FFFFFF',
-  title,
-}) => {
+const Header: React.FC<HeaderProps> = ({ backgroundPrimaryColor, textPrimaryColor, title }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -66,7 +62,17 @@ const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <AppBar position="sticky" style={{ backgroundColor: backgroundPrimaryColor, height: '64px' }}>
+    <AppBar
+      position="sticky"
+      sx={{
+        // Falls back to the theme surface rather than a hardcoded slate. Left to
+        // itself AppBar paints primary.main, which in this palette is a bright
+        // cyan accent. Callers can still override either colour.
+        backgroundColor: backgroundPrimaryColor ?? 'background.paper',
+        color: textPrimaryColor ?? 'text.primary',
+        height: '64px',
+      }}
+    >
       <Toolbar className="App-header">
         <Box
           sx={{

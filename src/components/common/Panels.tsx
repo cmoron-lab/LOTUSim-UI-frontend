@@ -34,9 +34,10 @@ import { Box, Paper, TextField, Typography } from '@mui/material';
  *
  * Components and helpers for displaying panels on the dashboard.
  */
+// Colour is left to the palette: Paper already carries background.paper and the
+// theme's border. The hardcoded #38445c / #1A2027 pair made panels the one
+// surface in the app that ignored the theme.
 const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: '#38445c', // Blue background color
-  color: '#FFFFFF', // White text color
   ...theme.typography.body2,
   padding: theme.spacing(2),
   textAlign: 'center',
@@ -44,9 +45,6 @@ const Item = styled(Paper)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  ...theme.applyStyles('dark', {
-    backgroundColor: '#1A2027',
-  }),
 }));
 
 interface PanelNamesProps {
