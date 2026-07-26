@@ -31,7 +31,7 @@ import { Box } from '@mui/material';
 import SideBar from './Sidebar';
 import { listScenarios, listInstances, sendMASCommand, saveInstance } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
-import { WebSocketClient } from '../../services/websocketClient';
+import { WebSocketClient, FeedStatus } from '../../services/websocketClient';
 import { Agent, MASCmd, VesselPosition } from '../../types';
 import { Tracks, updateTracks } from '../map/tracks';
 
@@ -68,6 +68,7 @@ export const HomeDashboard: React.FC = () => {
   const [instances, setInstances] = React.useState<string[]>([]);
   const [VesselPosition, setVesselPosition] = useState<Map<string, VesselPosition>>(new Map());
   const [tracks, setTracks] = useState<Tracks>({});
+  const [feedStatus, setFeedStatus] = useState<FeedStatus>('connecting');
 
   // TODO: remove the default lotusim instance selected
   const [selectedInstance, setSelectedInstance] = useState<string>('lotusim');
@@ -126,7 +127,7 @@ export const HomeDashboard: React.FC = () => {
   React.useEffect(() => {
     fetchData();
     if (!ws_client.current) {
-      ws_client.current = new WebSocketClient(updateVesselPosition);
+      ws_client.current = new WebSocketClient(updateVesselPosition, setFeedStatus);
       ws_client.current.connect();
     }
     return () => {
@@ -186,7 +187,7 @@ export const HomeDashboard: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
-      <Header title="Lotusim" />
+      <Header title="Lotusim" feedStatus={feedStatus} />
 
       <div style={{ display: 'flex', flexGrow: 1, height: 'calc(100vh - 64px)' }}>
         <SideBar

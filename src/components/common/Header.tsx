@@ -20,12 +20,31 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
+import { FeedStatus } from '../../services/websocketClient';
+import { STATUS_COLORS } from '../../theme';
 
 interface HeaderProps {
   backgroundPrimaryColor?: string;
   textPrimaryColor?: string;
   title: string;
+  /** When given, a live/offline pill is shown at the right of the bar. */
+  feedStatus?: FeedStatus;
 }
+
+const FEED_COLORS: Record<FeedStatus, string> = {
+  connecting: STATUS_COLORS.idle,
+  online: STATUS_COLORS.running,
+  reconnecting: STATUS_COLORS.warning,
+  offline: STATUS_COLORS.failed,
+};
+
+// "live" rather than "online": what the dot reports is that frames are arriving.
+const FEED_LABELS: Record<FeedStatus, string> = {
+  connecting: 'connecting',
+  online: 'live',
+  reconnecting: 'reconnecting',
+  offline: 'offline',
+};
 
 /**
  * Header Component
@@ -43,7 +62,12 @@ interface HeaderProps {
  *    textPrimaryColor="#FFFFFF"
  * />
  */
-const Header: React.FC<HeaderProps> = ({ backgroundPrimaryColor, textPrimaryColor, title }) => {
+const Header: React.FC<HeaderProps> = ({
+  backgroundPrimaryColor,
+  textPrimaryColor,
+  title,
+  feedStatus,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -113,6 +137,23 @@ const Header: React.FC<HeaderProps> = ({ backgroundPrimaryColor, textPrimaryColo
             </Button>
           ))}
         </Box>
+
+        {feedStatus && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, pr: 1 }}>
+            <Box
+              sx={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                flexShrink: 0,
+                backgroundColor: FEED_COLORS[feedStatus],
+              }}
+            />
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              {FEED_LABELS[feedStatus]}
+            </Typography>
+          </Box>
+        )}
       </Toolbar>
     </AppBar>
   );
