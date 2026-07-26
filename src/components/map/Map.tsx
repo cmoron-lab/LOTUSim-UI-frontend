@@ -64,6 +64,111 @@ const { BaseLayer } = LayersControl;
 const BASE_LAYERS = ['OpenStreetMap', 'Dark', 'Satellite'] as const;
 const BASE_LAYER_KEY = 'baseLayer';
 
+// Below the drag distance a click is a click, not a heading gesture. In degrees of
+// lat/lon, so roughly a metre at the latitudes this is used at.
+const MIN_HEADING_DRAG_DEG = 0.00001;
+
+/*
+ * These six live at module scope, and that is the point.
+ *
+ * Defined inside Map's body -- as they were -- each render produced a new component
+ * *type*, so React unmounted and remounted all six every time. That tore down and
+ * re-registered every Leaflet handler, re-ran map.dragging.enable/disable and reset
+ * the cursor, on every parent render. Since the vessel feed re-renders Map on each
+ * frame, that was happening continuously.
+ *
+ * Hoisted, the type is stable, so a render only re-renders them -- and they return
+ * null. New inline callback identities still make useMapEvent swap a handler, which
+ * is one map.off/map.on pair and not worth memoising.
+ */
+
+/** Reports the zoom level; the vessel markers scale with it. */
+const ZoomTracker: React.FC<{ onZoom: (zoom: number) => void }> = ({ onZoom }) => {
+  useMapEvent('zoom', (e) => onZoom((e.target as L.Map).getZoom()));
+  return null;
+};
+
+/** Persists the base layer the user picked, so a refresh keeps it. */
+const BaseLayerTracker: React.FC = () => {
+  useMapEvent('baselayerchange', (e) => localStorage.setItem(BASE_LAYER_KEY, e.name));
+  return null;
+};
+
+const CursorController: React.FC<{ crosshair: boolean }> = ({ crosshair }) => {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    container.style.cursor = crosshair ? 'crosshair' : '';
+    return () => {
+      container.style.cursor = '';
+    };
+  }, [crosshair, map]);
+  return null;
+};
+
+const MouseCoordinates: React.FC<{
+  onMove: (coords: { lat: number; lng: number } | null) => void;
+}> = ({ onMove }) => {
+  useMapEvent('mousemove', (e: { latlng: { lat: number; lng: number } }) => onMove(e.latlng));
+  useMapEvent('mouseout', () => onMove(null));
+  return null;
+};
+
+/** Click-and-drag on the map to choose a new vessel's heading. */
+const HeadingDragHandler: React.FC<{
+  active: boolean;
+  onPickStart: (latlng: { lat: number; lng: number }) => void;
+  onPicked: (heading: number) => void;
+}> = ({ active, onPickStart, onPicked }) => {
+  const map = useMap();
+  // Local to the gesture, so it no longer has to live in the parent.
+  const dragStart = useRef<{ lat: number; lng: number } | null>(null);
+
+  useEffect(() => {
+    if (active) map.dragging.disable();
+    else map.dragging.enable();
+    return () => {
+      map.dragging.enable();
+    };
+  }, [active, map]);
+
+  useMapEvent('mousedown', (e: { latlng: { lat: number; lng: number } }) => {
+    onPickStart(e.latlng);
+    if (!active) return;
+    dragStart.current = e.latlng;
+  });
+
+  useMapEvent('mouseup', (e: { latlng: { lat: number; lng: number } }) => {
+    if (!active || !dragStart.current) return;
+    const dx = e.latlng.lng - dragStart.current.lng;
+    const dy = e.latlng.lat - dragStart.current.lat;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const heading =
+      dist > MIN_HEADING_DRAG_DEG ? (90 - (Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360 : 0;
+    onPicked(heading);
+    dragStart.current = null;
+  });
+
+  return null;
+};
+
+const MapRightClickHandler: React.FC<{
+  disabled: boolean;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  onOpen: (latlng: { lat: number; lng: number }, at: { x: number; y: number }) => void;
+}> = ({ disabled, containerRef, onOpen }) => {
+  useMapEvent('contextmenu', (e: L.LeafletMouseEvent) => {
+    if (disabled) return;
+    const bounds = containerRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    onOpen(e.latlng, {
+      x: e.originalEvent.clientX - bounds.left,
+      y: e.originalEvent.clientY - bounds.top,
+    });
+  });
+  return null;
+};
+
 interface MapProps {
   center?: [number, number];
   zoom?: number;
@@ -120,7 +225,6 @@ export const Map = forwardRef<MapHandle, MapProps>(
     const [isAddVesselMenuOpen, setIsAddVesselMenuOpen] = useState(false);
     const [isHeadingDragMode, setIsHeadingDragMode] = useState(false);
     const [initialHeading, setInitialHeading] = useState(0);
-    const dragStartRef = useRef<{ lat: number; lng: number } | null>(null);
     const mapRef = useRef<HTMLDivElement | null>(null);
 
     const [mouseCoords, setMouseCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -142,16 +246,6 @@ export const Map = forwardRef<MapHandle, MapProps>(
       onWaypointPickModeChange?.(waypointPickData !== null);
     }, [waypointPickData]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const ZoomTracker = () => {
-      useMapEvent('zoom', (e) => setCurrentZoom((e.target as L.Map).getZoom()));
-      return null;
-    };
-
-    const BaseLayerTracker = () => {
-      useMapEvent('baselayerchange', (e) => localStorage.setItem(BASE_LAYER_KEY, e.name));
-      return null;
-    };
-
     const handleCloseContextMenu = () => setContextMenuPosition(null);
 
     const openAddVesselMenu = () => {
@@ -167,74 +261,6 @@ export const Map = forwardRef<MapHandle, MapProps>(
     const addVessel = (agent: Agent) => {
       addVesselFn(agent);
       closeAddVesselMenu();
-    };
-
-    const CursorController = () => {
-      const map = useMap();
-      useEffect(() => {
-        const container = map.getContainer();
-        container.style.cursor = isPlacingWaypoint ? 'crosshair' : '';
-        return () => {
-          container.style.cursor = '';
-        };
-      }, [isPlacingWaypoint, map]); // eslint-disable-line react-hooks/exhaustive-deps
-      return null;
-    };
-
-    const MouseCoordinates = () => {
-      useMapEvent('mousemove', (e: { latlng: { lat: number; lng: number } }) =>
-        setMouseCoords(e.latlng)
-      );
-      useMapEvent('mouseout', () => setMouseCoords(null));
-      return null;
-    };
-
-    const HeadingDragHandler = () => {
-      const map = useMap();
-
-      useEffect(() => {
-        if (isHeadingDragMode) map.dragging.disable();
-        else map.dragging.enable();
-        return () => {
-          map.dragging.enable();
-        };
-      }, [isHeadingDragMode, map]); // eslint-disable-line react-hooks/exhaustive-deps
-
-      useMapEvent('mousedown', (e: { latlng: { lat: number; lng: number } }) => {
-        setClickedLatLng(e.latlng);
-        if (!isHeadingDragMode) return;
-        dragStartRef.current = e.latlng;
-      });
-
-      useMapEvent('mouseup', (e: { latlng: { lat: number; lng: number } }) => {
-        if (!isHeadingDragMode || !dragStartRef.current) return;
-        const dx = e.latlng.lng - dragStartRef.current.lng;
-        const dy = e.latlng.lat - dragStartRef.current.lat;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const heading =
-          dist > 0.00001 ? (90 - (Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360 : 0;
-        setInitialHeading(heading);
-        setIsHeadingDragMode(false);
-        setIsAddVesselMenuOpen(true);
-        dragStartRef.current = null;
-      });
-
-      return null;
-    };
-
-    const MapRightClickHandler = () => {
-      useMapEvent('contextmenu', (e: L.LeafletMouseEvent) => {
-        if (waypointPickData) return;
-        const mapBounds = mapRef.current?.getBoundingClientRect();
-        if (mapBounds) {
-          setClickedLatLng(e.latlng);
-          setContextMenuPosition({
-            x: e.originalEvent.clientX - mapBounds.left,
-            y: e.originalEvent.clientY - mapBounds.top,
-          });
-        }
-      });
-      return null;
     };
 
     return (
@@ -280,13 +306,28 @@ export const Map = forwardRef<MapHandle, MapProps>(
             </BaseLayer>
           </LayersControl>
 
-          <ZoomTracker />
+          <ZoomTracker onZoom={setCurrentZoom} />
           <BaseLayerTracker />
           <FlyToController target={flyTo ?? null} />
-          <CursorController />
-          <HeadingDragHandler />
-          <MapRightClickHandler />
-          <MouseCoordinates />
+          <CursorController crosshair={isPlacingWaypoint} />
+          <HeadingDragHandler
+            active={isHeadingDragMode}
+            onPickStart={setClickedLatLng}
+            onPicked={(heading) => {
+              setInitialHeading(heading);
+              setIsHeadingDragMode(false);
+              setIsAddVesselMenuOpen(true);
+            }}
+          />
+          <MapRightClickHandler
+            disabled={waypointPickData !== null}
+            containerRef={mapRef}
+            onOpen={(latlng, at) => {
+              setClickedLatLng(latlng);
+              setContextMenuPosition(at);
+            }}
+          />
+          <MouseCoordinates onMove={setMouseCoords} />
           {waypointPickData && (
             <WaypointMapLayer
               waypoints={waypointPickData.waypoints}
