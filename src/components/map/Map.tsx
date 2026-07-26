@@ -18,7 +18,7 @@
  * integration with the Add Vessel workflow.
  *
  * Features:
- * - Renders an interactive map with OpenStreetMap and satellite tile layers.
+ * - Renders an interactive map with OpenStreetMap, dark and satellite tile layers.
  * - Displays vessels as markers (`VesselMarkerComponent`).
  * - Supports right-click context menu to add new vessels.
  * - Integrates `AddVesselMenu` dialog for vessel configuration.
@@ -59,6 +59,10 @@ import 'leaflet/dist/leaflet.css';
 import '../../App.css';
 
 const { BaseLayer } = LayersControl;
+
+/** Selectable base layers, in the order they appear in the control. */
+const BASE_LAYERS = ['OpenStreetMap', 'Dark', 'Satellite'] as const;
+const BASE_LAYER_KEY = 'baseLayer';
 
 interface MapProps {
   center?: [number, number];
@@ -102,6 +106,13 @@ export const Map = forwardRef<MapHandle, MapProps>(
   ) => {
     const [currentZoom, setCurrentZoom] = useState(zoom);
 
+    // Read once: the initial `checked` layer. Re-deriving it on every render would
+    // fight the user's own clicks on the layers control.
+    const [initialBaseLayer] = useState(() => {
+      const saved = localStorage.getItem(BASE_LAYER_KEY);
+      return saved && (BASE_LAYERS as readonly string[]).includes(saved) ? saved : 'OpenStreetMap';
+    });
+
     const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(
       null
     );
@@ -133,6 +144,11 @@ export const Map = forwardRef<MapHandle, MapProps>(
 
     const ZoomTracker = () => {
       useMapEvent('zoom', (e) => setCurrentZoom((e.target as L.Map).getZoom()));
+      return null;
+    };
+
+    const BaseLayerTracker = () => {
+      useMapEvent('baselayerchange', (e) => localStorage.setItem(BASE_LAYER_KEY, e.name));
       return null;
     };
 
@@ -238,7 +254,7 @@ export const Map = forwardRef<MapHandle, MapProps>(
           style={{ height: '100%', width: '100%' }}
         >
           <LayersControl position="bottomright">
-            <BaseLayer checked name="OpenStreetMap">
+            <BaseLayer checked={initialBaseLayer === 'OpenStreetMap'} name="OpenStreetMap">
               <TileLayer
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
@@ -246,7 +262,15 @@ export const Map = forwardRef<MapHandle, MapProps>(
                 maxZoom={21}
               />
             </BaseLayer>
-            <BaseLayer name="Satellite">
+            <BaseLayer checked={initialBaseLayer === 'Dark'} name="Dark">
+              <TileLayer
+                url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                attribution="&copy; OpenStreetMap contributors &copy; CARTO"
+                maxNativeZoom={19}
+                maxZoom={21}
+              />
+            </BaseLayer>
+            <BaseLayer checked={initialBaseLayer === 'Satellite'} name="Satellite">
               <TileLayer
                 url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
                 attribution='&copy; <a href="https://www.esri.com/en-us/arcgis/about-arcgis/overview">Esri</a>'
@@ -257,6 +281,7 @@ export const Map = forwardRef<MapHandle, MapProps>(
           </LayersControl>
 
           <ZoomTracker />
+          <BaseLayerTracker />
           <FlyToController target={flyTo ?? null} />
           <CursorController />
           <HeadingDragHandler />
