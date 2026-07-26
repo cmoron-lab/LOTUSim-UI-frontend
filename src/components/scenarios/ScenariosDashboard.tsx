@@ -81,17 +81,10 @@ export const ScenarioDashboard: React.FC = () => {
           </Box>
         ) : scenarios.length === 0 ? (
           <Box sx={{ textAlign: 'center', mt: 10 }}>
-            <Typography
-              variant="h6"
-              gutterBottom
-              style={{ color: 'white', fontSize: '1.5rem', fontWeight: 500 }}
-            >
+            <Typography variant="h5" gutterBottom color="text.primary">
               No scenarios yet
             </Typography>
-            <Typography
-              variant="body2"
-              style={{ color: 'white', fontSize: '1.5rem', fontWeight: 500 }}
-            >
+            <Typography variant="body1" color="text.secondary">
               Click the + button to create your first scenario.
             </Typography>
           </Box>

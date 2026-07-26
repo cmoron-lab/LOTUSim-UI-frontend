@@ -35,7 +35,7 @@ import ImageListItem from '@mui/material/ImageListItem';
 import ImageListItemBar from '@mui/material/ImageListItemBar';
 import IconButton from '@mui/material/IconButton';
 import { getAddress } from '../../services/api';
-import { useTheme, useMediaQuery } from '@mui/material';
+import { useTheme, useMediaQuery, Typography } from '@mui/material';
 
 interface ModelPanelsProps {
   modelNameList: string[];
@@ -60,15 +60,9 @@ const ModelPanels: React.FC<ModelPanelsProps> = ({ modelNameList, handleDelete }
           height: '100%',
         }}
       >
-        <p
-          style={{
-            color: 'white',
-            fontSize: '1.5rem',
-            fontWeight: 500,
-          }}
-        >
+        <Typography variant="h6" color="text.secondary">
           No models available
-        </p>
+        </Typography>
       </div>
     );
   }
@@ -90,15 +84,16 @@ const ModelPanels: React.FC<ModelPanelsProps> = ({ modelNameList, handleDelete }
               width: '100%',
               height: '100%',
               objectFit: 'contain',
-              backgroundColor: '#282c34',
+              backgroundColor: theme.palette.background.default,
             }}
             onError={(e) => {
               const target = e.currentTarget;
               target.style.display = 'none';
               const placeholder = document.createElement('div');
               placeholder.textContent = 'No image is found';
-              placeholder.style.cssText =
-                'width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#aaa;background:#282c34;font-size:50px;';
+              // Built by hand rather than rendered, so the palette has to be read out of
+              // the theme here instead of coming from an sx prop.
+              placeholder.style.cssText = `width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:${theme.palette.text.secondary};background:${theme.palette.background.default};font-size:50px;`;
               target.parentElement?.insertBefore(placeholder, target);
             }}
           />

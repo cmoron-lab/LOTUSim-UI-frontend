@@ -25,6 +25,7 @@
 
 import * as React from 'react';
 import {
+  Alert,
   Box,
   Typography,
   Dialog,
@@ -121,11 +122,12 @@ const InstancesDashboard: React.FC = () => {
   return (
     <Box sx={{ position: 'relative', paddingBottom: '80px', height: '100%', width: '100%' }}>
       <Header title="Lotusim" />
-      <Box sx={{ backgroundColor: '#e00909', padding: 2 }}>
-        <Typography variant="h6" component="h2" sx={{ textAlign: 'center', color: 'white' }}>
-          Please select an instance from the options below
-        </Typography>
-      </Box>
+      {/* Guidance, not an alarm. This was a full-width #e00909 band with white text --
+          the visual language of a failure -- for a sentence that only tells you where to
+          click. Alert carries the severity in the palette instead of hardcoding one. */}
+      <Alert severity="info" variant="outlined" sx={{ borderRadius: 0, justifyContent: 'center' }}>
+        Please select an instance from the options below
+      </Alert>
       <Panels names={instances} onClick={handleInstanceClick} />
       <Fab
         color="primary"

@@ -44,7 +44,7 @@ export const VesselWaypointSection: React.FC<VesselWaypointSectionProps> = ({
   onToggle,
   onEnterPickMode,
 }) => (
-  <Box sx={{ border: '1px solid #ccc', borderRadius: 2, p: 2, mb: 2 }}>
+  <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 2, mb: 2 }}>
     <FormControlLabel
       control={
         <Checkbox checked={state?.enabled ?? false} onChange={(e) => onToggle(e.target.checked)} />
@@ -56,10 +56,7 @@ export const VesselWaypointSection: React.FC<VesselWaypointSectionProps> = ({
       <Box sx={{ mt: -2 }}>
         <FormControlLabel
           control={
-            <Checkbox
-              checked={state.loop}
-              onChange={(e) => onChange({ loop: e.target.checked })}
-            />
+            <Checkbox checked={state.loop} onChange={(e) => onChange({ loop: e.target.checked })} />
           }
           label="Loop"
           sx={{ mt: 2 }}
@@ -103,7 +100,9 @@ export const VesselWaypointSection: React.FC<VesselWaypointSectionProps> = ({
               onChange(patch);
             }}
           >
-            <MenuItem value=""><em>None</em></MenuItem>
+            <MenuItem value="">
+              <em>None</em>
+            </MenuItem>
             <MenuItem value="waypoints">Waypoints</MenuItem>
             <MenuItem value="line">Line</MenuItem>
             <MenuItem value="circle">Circle</MenuItem>
@@ -147,7 +146,9 @@ export const VesselWaypointSection: React.FC<VesselWaypointSectionProps> = ({
                   <IconButton
                     size="small"
                     color="error"
-                    onClick={() => onChange({ waypoints: (state.waypoints ?? []).filter((_, i) => i !== idx) })}
+                    onClick={() =>
+                      onChange({ waypoints: (state.waypoints ?? []).filter((_, i) => i !== idx) })
+                    }
                   >
                     <DeleteIcon fontSize="small" />
                   </IconButton>
@@ -157,7 +158,9 @@ export const VesselWaypointSection: React.FC<VesselWaypointSectionProps> = ({
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 1 }}>
               <Button
                 variant="outlined"
-                onClick={() => onChange({ waypoints: [...(state.waypoints ?? []), { lat: 0, lng: 0 }] })}
+                onClick={() =>
+                  onChange({ waypoints: [...(state.waypoints ?? []), { lat: 0, lng: 0 }] })
+                }
               >
                 + Add Waypoint
               </Button>
@@ -166,10 +169,8 @@ export const VesselWaypointSection: React.FC<VesselWaypointSectionProps> = ({
                   variant="outlined"
                   startIcon={<MapIcon />}
                   onClick={() =>
-                    onEnterPickMode(
-                      state.waypoints ?? [],
-                      state.loop,
-                      (updatedWaypoints) => onChange({ waypoints: updatedWaypoints })
+                    onEnterPickMode(state.waypoints ?? [], state.loop, (updatedWaypoints) =>
+                      onChange({ waypoints: updatedWaypoints })
                     )
                   }
                 >
@@ -210,9 +211,7 @@ export const VesselWaypointSection: React.FC<VesselWaypointSectionProps> = ({
               type="number"
               label="Radius (m)"
               value={state.circle.radius}
-              onChange={(e) =>
-                onChange({ circle: { radius: parseFloat(e.target.value) || 0 } })
-              }
+              onChange={(e) => onChange({ circle: { radius: parseFloat(e.target.value) || 0 } })}
               fullWidth
             />
           </Box>

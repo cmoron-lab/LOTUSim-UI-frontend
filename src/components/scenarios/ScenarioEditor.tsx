@@ -61,7 +61,7 @@ export const ScenarioEditor: React.FC = () => {
       },
     ])
   );
-  
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
@@ -84,7 +84,14 @@ export const ScenarioEditor: React.FC = () => {
           gap: 1,
         }}
       >
-        <IconButton size="small" onClick={() => navigate('/scenarios')} sx={{ color: 'white' }}>
+        {/* contrastText, not white: this bar is primary.main, and the palette's primary is
+            a light cyan on which a white glyph all but disappears. Its sibling Typography
+            below already got this right. */}
+        <IconButton
+          size="small"
+          onClick={() => navigate('/scenarios')}
+          sx={{ color: 'primary.contrastText' }}
+        >
           <ArrowBackIcon />
         </IconButton>
         <Typography

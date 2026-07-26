@@ -27,10 +27,14 @@ export const VesselRenderingSection: React.FC<VesselRenderingSectionProps> = ({
   publishRender,
   onPublishRenderChange,
 }) => (
-  <Box sx={{ border: '1px solid #ccc', borderRadius: 2, p: 2, mb: 2 }}>
+  <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 2, mb: 2 }}>
     <FormControlLabel
       control={
-        <Checkbox checked={enabled} onChange={(e) => onToggle(e.target.checked)} name="rendering engine" />
+        <Checkbox
+          checked={enabled}
+          onChange={(e) => onToggle(e.target.checked)}
+          name="rendering engine"
+        />
       }
       label="Rendering Engine"
     />

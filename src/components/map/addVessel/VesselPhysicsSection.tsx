@@ -20,7 +20,12 @@ import {
   SelectChangeEvent,
 } from '@mui/material';
 import { Thruster } from '../../../types';
-import { PhysicsMode, PhysicsModeConfig, PhysicsConfig, PhysicsModes } from './generateLotusParamXML';
+import {
+  PhysicsMode,
+  PhysicsModeConfig,
+  PhysicsConfig,
+  PhysicsModes,
+} from './generateLotusParamXML';
 
 const interfaceTypes = ['XDynWebsocket', 'ROS2Interface'];
 const physicsModeKeys: PhysicsMode[] = ['aerial', 'surface', 'underwater'];
@@ -31,7 +36,11 @@ interface VesselPhysicsSectionProps {
   modes: PhysicsModes;
   onModeChange: (mode: PhysicsMode, enabled: boolean) => void;
   config: PhysicsConfig;
-  onConfigChange: (mode: PhysicsMode, field: keyof PhysicsModeConfig, value: string | Thruster[]) => void;
+  onConfigChange: (
+    mode: PhysicsMode,
+    field: keyof PhysicsModeConfig,
+    value: string | Thruster[]
+  ) => void;
   initState: string;
   onInitStateChange: (v: string) => void;
   initStateOptions: string[];
@@ -48,17 +57,21 @@ export const VesselPhysicsSection: React.FC<VesselPhysicsSectionProps> = ({
   onInitStateChange,
   initStateOptions,
 }) => (
-  <Box sx={{ border: '1px solid #ccc', borderRadius: 2, p: 2, mb: 2 }}>
+  <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 2, mb: 2 }}>
     <FormControlLabel
       control={
-        <Checkbox checked={enabled} onChange={(e) => onToggle(e.target.checked)} name="physics engine" />
+        <Checkbox
+          checked={enabled}
+          onChange={(e) => onToggle(e.target.checked)}
+          name="physics engine"
+        />
       }
       label="Physics Engine"
     />
     {enabled && (
       <>
         {physicsModeKeys.map((mode) => (
-          <Box key={mode} sx={{ border: '1px solid #ccc', borderRadius: 2, p: 2, mb: 2 }}>
+          <Box key={mode} sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 2, mb: 2 }}>
             <FormControlLabel
               control={
                 <Checkbox
@@ -79,7 +92,9 @@ export const VesselPhysicsSection: React.FC<VesselPhysicsSectionProps> = ({
                     }
                   >
                     {interfaceTypes.map((type) => (
-                      <MenuItem key={type} value={type}>{type}</MenuItem>
+                      <MenuItem key={type} value={type}>
+                        {type}
+                      </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
@@ -114,9 +129,13 @@ export const VesselPhysicsSection: React.FC<VesselPhysicsSectionProps> = ({
             value={initState}
             onChange={(e: SelectChangeEvent<string>) => onInitStateChange(e.target.value)}
           >
-            <MenuItem value=""><em>None</em></MenuItem>
+            <MenuItem value="">
+              <em>None</em>
+            </MenuItem>
             {initStateOptions.map((state) => (
-              <MenuItem key={state} value={state}>{state}</MenuItem>
+              <MenuItem key={state} value={state}>
+                {state}
+              </MenuItem>
             ))}
           </Select>
         </FormControl>
