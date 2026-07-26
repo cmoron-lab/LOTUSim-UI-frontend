@@ -119,20 +119,33 @@ The dot at the right of the header is the websocket feed:
 | amber, "reconnecting" | retrying, backing off 1 → 2 → 4 → 8 s |
 | red, "offline" | still retrying every 15 s; the backend is most likely not running |
 
-### Why `lotusim ui` will probably not work
+### One command instead of two: `lotusim ui`
 
-The LOTUSim launcher has a `lotusim ui` command that starts both processes and
-stops both on Ctrl+C. Its check refuses to run unless **all** of these hold, and it
-exits without saying which one it is unhappy about:
+The LOTUSim launcher starts both processes and stops both on Ctrl+C:
 
-1. `$LOTUSIM_WS/src/LOTUSim-UI-backend` and `$LOTUSIM_WS/src/LOTUSim-UI-frontend`
-   both exist. A symlink to your clone is enough.
-2. `$HOME/.nvm/nvm.sh` exists — hardcoded, so a node installed by anything other
-   than nvm at that exact path fails the check even when `node` works fine.
-3. Node 18 is installed *through nvm*.
+```shell
+lotusim ui                      # or: PORT=5099 lotusim ui
+```
 
-It also runs `npm install` and `npm run dev`, not bun. Two terminals is the
-supported path in this fork.
+It needs the two clones to be reachable at the paths it expects — a symlink is
+enough, and this is the only setup step:
+
+```shell
+ln -s /path/to/LOTUSim-UI-backend  "$LOTUSIM_WS/src/LOTUSim-UI-backend"
+ln -s /path/to/LOTUSim-UI-frontend "$LOTUSIM_WS/src/LOTUSim-UI-frontend"
+```
+
+Both repositories carry a `COLCON_IGNORE` marker, because `$LOTUSIM_WS/src` is a
+colcon workspace: without it colcon walks `node_modules` and adopts the CMake-based
+native addons in there (`nan`, `bare-fs`, `bare-path`, `bare-url`) as workspace
+packages, then tries to build them.
+
+Two caveats. It runs `npm run dev`, not bun — harmless, the script is the same. And
+on stock upstream its environment check demands nvm at `$HOME/.nvm/nvm.sh` and
+refuses to start when node came from anywhere else, and its shutdown signals the
+`npx`/`npm` wrappers rather than the servers under them, leaving a process holding
+its port. Both are fixed in this lab's LOTUSim fork and proposed upstream; until
+that lands, two terminals is the reliable path on an unpatched launcher.
 
 ## Docker
 
