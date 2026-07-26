@@ -8,19 +8,33 @@ The UI is interfacing with a backend and if user choose not to use this UI, feel
 
 ## Getting started
 
+This fork installs with [bun](https://bun.sh); `bun.lock` is the tracked lockfile
+and `package-lock.json` is not kept, so there is only one set of pinned versions
+to trust. The scripts themselves are unchanged, so `npm run <script>` still works
+once dependencies are installed.
+
 Starting [backend](https://github.com/naval-group/LOTUSim-UI-backend)
 
 ```shell
-npm install
-npx ts-node src/main.ts
+bun install
+bun x ts-node src/main.ts
 ```
+
+The backend listens on port 5000 by default (`PORT` overrides it) and broadcasts
+vessel positions every 2 s (`WS_BROADCAST_MS` overrides it — 200 ms is a better
+fit for watching a vessel manoeuvre).
 
 Starting frontend
 
 ```shell
-npm install
-npm run dev
+bun install
+bun run dev
 ```
+
+The frontend's server address and instance are set in the sidebar and kept in
+`localStorage`, so on a host where something else already holds port 5000
+(macOS AirPlay Receiver, for one) start the backend on another port and enter it
+there rather than editing the default.
 
 ## Functions
 
