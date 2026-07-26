@@ -9,40 +9,40 @@
  */
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
 import ModelSelection from './components/models/ModelDashboard';
 import { HomeDashboard } from './components/home/HomeDashboard';
 import InstanceDashboard from './components/instances/InstancesDashboard';
 import { ScenarioDashboard } from './components/scenarios/ScenariosDashboard';
 import { ScenarioEditor } from './components/scenarios/ScenarioEditor';
 import { ToastProvider } from './context/ToastContext';
+import theme from './theme';
 import './App.css';
-
-const theme = createTheme({
-  components: {},
-});
 
 const App: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
+      {/* CssBaseline paints <body> with the theme's background and text colour. */}
+      <CssBaseline />
       <ToastProvider>
-      <BrowserRouter>
-        <div className="App-content">
-          <Routes>
-            <Route path="/models" element={<ModelSelection />} />
-            <Route path="/instances" element={<InstanceDashboard />} />
-            <Route path="/instances/:name" element={<InstanceDashboard />} />
-            <Route path="/scenarios" element={<ScenarioDashboard />} />
-            <Route path="/scenarios/:name" element={<ScenarioEditor />} />
+        <BrowserRouter>
+          <div className="App-content">
+            <Routes>
+              <Route path="/models" element={<ModelSelection />} />
+              <Route path="/instances" element={<InstanceDashboard />} />
+              <Route path="/instances/:name" element={<InstanceDashboard />} />
+              <Route path="/scenarios" element={<ScenarioDashboard />} />
+              <Route path="/scenarios/:name" element={<ScenarioEditor />} />
 
-            {/* TODO: Temp route for quick debugging. Currently only support one instance "" */}
-            <Route path="/" element={<HomeDashboard />} />
-            {/* <Route path="/" element={<InstanceDashboard />} /> */}
+              {/* TODO: Temp route for quick debugging. Currently only support one instance "" */}
+              <Route path="/" element={<HomeDashboard />} />
+              {/* <Route path="/" element={<InstanceDashboard />} /> */}
 
-            <Route path="*" element={<InstanceDashboard />} />
-          </Routes>
-        </div>
-      </BrowserRouter>
+              <Route path="*" element={<InstanceDashboard />} />
+            </Routes>
+          </div>
+        </BrowserRouter>
       </ToastProvider>
     </ThemeProvider>
   );

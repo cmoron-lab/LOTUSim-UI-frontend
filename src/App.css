@@ -10,22 +10,11 @@
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: #282c34;
 }
 
-body {
-  background-color: #282c34;
-}
-
-body.light-mode {
-  background: black;
-  border: #333333;
-}
-
-body.dark-mode {
-  background-color: #121212;
-  color: #ffffff;
-}
+/* Page background and default text colour come from the MUI theme through
+ * <CssBaseline/> in App.tsx, so they are not repeated here. The body.light-mode /
+ * body.dark-mode pair that used to sit here was toggled by nothing. */
 
 .App {
   text-align: center;
@@ -35,13 +24,11 @@ body.dark-mode {
 }
 
 .App-header {
-  background-color: #282c34;
   height: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: calc(10px + 2vmin);
-  color: black;
   flex-shrink: 0;
 }
 
