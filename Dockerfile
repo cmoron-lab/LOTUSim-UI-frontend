@@ -1,10 +1,13 @@
-FROM node:20-alpine AS builder
+# bun, not `npm ci`: this fork tracks bun.lock and does not keep package-lock.json,
+# which is what `npm ci` requires. --frozen-lockfile is the `ci` equivalent -- it
+# fails rather than silently resolving different versions than a developer got.
+FROM oven/bun:1-alpine AS builder
 
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN bun run build
 
 FROM nginx:alpine
 
