@@ -42,6 +42,7 @@ import {
   Divider,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
+import North from '@mui/icons-material/North';
 import {
   saveAddress,
   getAddress,
@@ -51,6 +52,8 @@ import {
 } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { VesselPosition } from '../../types';
+import { Tracks } from '../map/tracks';
+import { vesselColor } from '../../theme';
 
 interface SideBarProps {
   scenarios: string[];
@@ -58,6 +61,9 @@ interface SideBarProps {
   selectedInstance: string;
   setSelectedInstance: (instance: string) => void;
   vesselPositions: Map<string, VesselPosition>;
+  /** Derived trails, for the heading and speed readout. Optional: without it the
+   *  list still renders names and coordinates. */
+  tracks?: Tracks;
   onFlyTo: (coords: [number, number]) => void;
 }
 
@@ -80,6 +86,7 @@ const SideBar: React.FC<SideBarProps> = ({
   selectedInstance,
   setSelectedInstance,
   vesselPositions,
+  tracks,
   onFlyTo,
 }) => {
   const [selectedScenario, setSelectedScenario] = useState<string>('');
@@ -280,11 +287,49 @@ const SideBar: React.FC<SideBarProps> = ({
             const lat = vessel.geoPoint?.latitude;
             const lng = vessel.geoPoint?.longitude;
             const hasCoords = lat !== undefined && lng !== undefined;
+            const track = tracks?.[name];
+            const headingDeg = track?.headingDeg ?? vessel.heading;
             return (
               <Box key={name} sx={{ display: 'flex', flexDirection: 'column' }}>
-                <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                  {name}
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  {/* Same hue as this vessel's trail on the map. */}
+                  <Box
+                    sx={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      backgroundColor: vesselColor(name),
+                    }}
+                  />
+                  <Typography
+                    variant="caption"
+                    sx={{ fontWeight: 600, flex: 1, minWidth: 0 }}
+                    noWrap
+                  >
+                    {name}
+                  </Typography>
+                  {headingDeg !== undefined && (
+                    <North
+                      titleAccess={`heading ${Math.round(headingDeg)}°`}
+                      sx={{
+                        fontSize: 13,
+                        flexShrink: 0,
+                        color: vesselColor(name),
+                        transform: `rotate(${headingDeg}deg)`,
+                      }}
+                    />
+                  )}
+                  {track && (
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}
+                    >
+                      {track.speedKn.toFixed(1)} kn
+                    </Typography>
+                  )}
+                </Box>
                 {hasCoords ? (
                   <Typography
                     variant="caption"

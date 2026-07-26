@@ -195,6 +195,7 @@ export const HomeDashboard: React.FC = () => {
           selectedInstance={selectedInstance}
           setSelectedInstance={setSelectedInstance}
           vesselPositions={VesselPosition}
+          tracks={tracks}
           onFlyTo={setFlyTo}
         />
 
