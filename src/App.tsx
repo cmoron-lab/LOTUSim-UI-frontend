@@ -18,6 +18,13 @@ import { ScenarioDashboard } from './components/scenarios/ScenariosDashboard';
 import { ScenarioEditor } from './components/scenarios/ScenarioEditor';
 import { ToastProvider } from './context/ToastContext';
 import theme from './theme';
+// theme.ts asks for Inter and nothing was ever loading it, so every screen has been
+// falling back to system-ui. Self-hosted through @fontsource rather than a Google
+// Fonts link: no third-party request, and it works with no network at all.
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import './App.css';
 
 const App: React.FC = () => {

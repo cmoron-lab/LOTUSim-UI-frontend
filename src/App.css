@@ -1,51 +1,73 @@
+/* Global resets only. Every colour comes from the MUI theme through <CssBaseline/>,
+ * and every size from the theme's typography scale.
+ *
+ * What used to be here and is deliberately gone: `* { font-size: calc(2vmin) }`,
+ * which set every unstyled element to a viewport-relative size -- about 21px on a
+ * 1080p screen -- so the typography scale only applied to what happened to be a MUI
+ * Typography, and `* { flex-shrink: 0 }`, which made every flex child refuse to
+ * shrink. Together they are most of why the interface read as dated. */
+
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
-  font-size: calc(2vmin);
-  flex-shrink: 0;
 }
 
+html,
+body,
 #root {
   margin: 0;
-  padding: 0;
-  min-height: 100vh;
-}
-
-/* Page background and default text colour come from the MUI theme through
- * <CssBaseline/> in App.tsx, so they are not repeated here. The body.light-mode /
- * body.dark-mode pair that used to sit here was toggled by nothing. */
-
-.App {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
   height: 100%;
 }
 
-.App-header {
-  height: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: calc(10px + 2vmin);
-  flex-shrink: 0;
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.App-link {
-  color: #61dafb;
-}
-
+/* Routed pages hang off this. A plain full-height column: the previous version also
+ * centred on both axes, which shrink-wrapped a full-bleed map. */
 .App-content {
-  flex: 1;
-  height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
 }
 
+/* Connection-pill "online" pulse: a soft expanding ring on the green dot. */
+@keyframes feed-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.feed-dot--pulse {
+  animation: feed-pulse 2s ease-in-out infinite;
+}
+
+/* Vessel marker glyph -- built as raw HTML by MapMarker.tsx, so it cannot be styled
+ * from an sx prop. */
 .blue-arrow-icon {
   background-repeat: no-repeat;
   display: block;
+}
+
+/* Dark popup chrome, so a vessel readout matches the console around it. Leaflet owns
+ * this markup; there is no React seam to style instead. */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: rgba(30, 41, 59, 0.95);
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: #94a3b8;
 }
