@@ -65,7 +65,7 @@ export const ScenarioDashboard: React.FC = () => {
 
   return (
     <Box sx={{ position: 'relative', paddingBottom: '80px', height: '100%', width: '100%' }}>
-      <Header title="Lotusim" />
+      <Header />
 
       {/* Content */}
       <Box sx={{ height: '100%', overflow: 'auto', p: 3 }}>

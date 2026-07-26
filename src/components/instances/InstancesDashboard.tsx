@@ -121,7 +121,7 @@ const InstancesDashboard: React.FC = () => {
 
   return (
     <Box sx={{ position: 'relative', paddingBottom: '80px', height: '100%', width: '100%' }}>
-      <Header title="Lotusim" />
+      <Header />
       {/* Guidance, not an alarm. This was a full-width #e00909 band with white text --
           the visual language of a failure -- for a sentence that only tells you where to
           click. Alert carries the severity in the palette instead of hardcoding one. */}

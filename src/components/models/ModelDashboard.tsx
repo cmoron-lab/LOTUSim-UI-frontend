@@ -95,7 +95,7 @@ const ModelDashboard: React.FC = () => {
         backgroundColor: '#494949ff',
       }}
     >
-      <Header title="Lotusim" />
+      <Header />
       <ModelPanels modelNameList={folders} handleDelete={handleDelete} />
       <Fab
         color="primary"

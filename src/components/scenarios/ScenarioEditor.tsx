@@ -72,7 +72,7 @@ export const ScenarioEditor: React.FC = () => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100%' }}>
-      <Header title="Lotusim" />
+      <Header />
 
       <Box
         sx={{
